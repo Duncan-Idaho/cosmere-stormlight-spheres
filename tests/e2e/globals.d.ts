@@ -14,3 +14,5 @@ declare const Combat: any;
 declare const ChatMessage: any;
 /** Posé par `modules/approche/approche.js`. */
 declare const csphApproche: any;
+declare const JournalEntry: any;
+declare const Macro: any;

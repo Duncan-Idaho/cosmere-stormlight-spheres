@@ -119,6 +119,9 @@ le poste seulement, pas dans la CI. `npx playwright install chromium` au besoin.
   **désactivé** (`shippedModule: false`), puisqu'il neutralise lui-même la règle : le comportement livré est couvert par
   `breathe.spec.ts` et `journey.spec.ts` (parcours entier, valeur des sphères constante).
 - `test.use({ extraModules: [...] })` choisit les modules actifs, dont Advanced Encounters.
+- `recette.spec.ts` : recette technique, par les personnages de `scenarios.ts`. `npm run recette` ouvre le **même** monde pour
+  l'humain (instance `csph-recette`, jamais effacée, état gardé d'une ouverture à l'autre ; `npm run recette:stop`
+  l'arrête). Un scénario nouveau s'ajoute aux deux, et passe au banc avant d'être proposé à l'humain.
 - `E2E_KEEP=1` laisse l'instance en marche ; `E2E_URL=<adresse>` la reprend sans la refaire.
 
 ## Développement
@@ -130,6 +133,7 @@ npm run typecheck
 npm run lint       # npm run format pour corriger
 npm test
 npm run test:e2e   # sur le poste seulement
+npm run recette    # monde d'essai de l'humain, sur le poste seulement
 ```
 
 - Vite, une entrée (`src/main.ts`) ; `dist/` est le dossier du module.

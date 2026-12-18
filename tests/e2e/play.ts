@@ -30,8 +30,8 @@ export async function openSheet(page: Page, tab: string, name = HERO): Promise<L
 }
 
 /** Clique « utiliser » sur une action de la fiche. */
-export async function clickUse(page: Page, itemId: string): Promise<void> {
-  const sheet = await openSheet(page, 'actions');
+export async function clickUse(page: Page, itemId: string, name = HERO): Promise<void> {
+  const sheet = await openSheet(page, 'actions', name);
   await clearNotifications(page);
   await sheet.locator(`li[data-item-id="${itemId}"] [data-action="use-item"]`).first().click();
 }

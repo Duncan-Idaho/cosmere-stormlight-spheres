@@ -1,6 +1,7 @@
 // Début de rencontre : l'investiture des personnages joueurs est remplie en drainant leurs sphères.
 import { MODULE_ID } from './constants';
-import { drainActor } from './spheres/actor';
+import { previewRefill, refillActor } from './spheres/actor';
+import { escapeHtml } from './text';
 
 export interface Line {
   name: string;
@@ -9,12 +10,6 @@ export interface Line {
   /** Piles chargées dont la taille est inconnue (jamais drainées). */
   unknown: number;
 }
-
-export const escapeHtml = (text: string): string =>
-  text.replace(
-    /[&<>"']/g,
-    (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]!,
-  );
 
 type Translate = (key: string, data?: Record<string, string>) => string;
 
@@ -48,13 +43,6 @@ type Hero = Actor & {
   update(data: Record<string, unknown>): Promise<unknown>;
 };
 
-interface Inv {
-  value: number;
-  max: { value: number };
-}
-const invOf = (actor: Actor): Inv =>
-  (actor as unknown as { system: { resources: { inv: Inv } } }).system.resources.inv;
-
 /** Remplit les personnages joueurs de la rencontre, un par acteur, hors surpris. */
 export async function fillEncounter(combat: Combat): Promise<void> {
   const lines: Line[] = [];
@@ -70,24 +58,20 @@ export async function fillEncounter(combat: Combat): Promise<void> {
       surprised.push(actor.name);
       continue;
     }
-    const inv = invOf(actor);
-    const missing = Math.max(0, Math.floor(inv.max.value - inv.value));
-    if (!missing) continue;
-    const drain = await drainActor(actor, missing);
-    if (drain.points) {
-      await actor.update({ 'system.resources.inv.value': inv.value + drain.points });
-    }
+    if (!previewRefill(actor).missing) continue;
+    const r = await refillActor(actor);
     lines.push({
       name: actor.name,
-      points: drain.points,
-      missing,
-      unknown: drain.unknown.length,
+      points: r.points,
+      missing: r.missing,
+      unknown: r.unknown.length,
     });
   }
   const content = summaryHtml(lines, surprised, (key, data) =>
     data ? game.i18n!.format(key, data) : game.i18n!.localize(key),
   );
-  if (content) await ChatMessage.create({ content, speaker: { alias: MODULE_ID } });
+  if (content)
+    await ChatMessage.create({ content, speaker: { alias: game.i18n!.localize('CSPH.Title') } });
 }
 
 /** `combatStart` part une fois, chez le client qui lance la rencontre : seul le MJ y agit. */

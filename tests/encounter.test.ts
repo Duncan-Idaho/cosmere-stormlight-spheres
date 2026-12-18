@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { escapeHtml, summaryHtml } from '../src/encounter';
+import { summaryHtml } from '../src/encounter';
+import { escapeHtml } from '../src/text';
 
 const t = (key: string, data?: Record<string, string>) =>
   `${key}${data ? JSON.stringify(data) : ''}`;
@@ -24,6 +25,6 @@ describe('récapitulatif de début de rencontre', () => {
     expect(html.match(/<li>/g)).toHaveLength(3);
   });
   it('échappe le HTML', () => {
-    expect(escapeHtml('<b>"x"&')).toBe('&lt;b&gt;&quot;x&quot;&amp;');
+    expect(escapeHtml('<b>"x"&')).toBe('&#60;b&#62;&#34;x&#34;&#38;');
   });
 });

@@ -1,5 +1,5 @@
 // Début de rencontre (#6) : remplissage des personnages joueurs, avec et sans Advanced Encounters.
-import { ALLY, ENCOUNTERS_ID, HERO, MAX_INVESTITURE, MODULE_ID } from './content';
+import { ALLY, ENCOUNTERS_ID, HERO, MAX_INVESTITURE } from './content';
 import { expect, test } from './fixtures';
 import { clickStartCombat, investiture } from './play';
 import { prepareCombat, resetActors } from './seed';
@@ -13,8 +13,9 @@ const sphere = (size: string, quantity: number, currency = 'spheres') => ({
 
 const summaries = (page: import('@playwright/test').Page) =>
   page.evaluate(
-    (id) => game.messages.filter((m: any) => m.speaker?.alias === id).map((m: any) => m.content),
-    MODULE_ID,
+    (title) =>
+      game.messages.filter((m: any) => m.speaker?.alias === title).map((m: any) => m.content),
+    'Stormlight Spheres',
   );
 
 for (const withEncounters of [false, true]) {

@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   applyOperations,
+  isTarget,
   keyOf,
   planDrain,
   planRecharge,
@@ -241,5 +242,18 @@ describe('keyOf : flags', () => {
         system: { quantity: 9, price: { currency: 'spheres', value: 1 } },
       }),
     );
+  });
+});
+
+describe('isTarget', () => {
+  it('jetons choisis : tout personnage, même sans joueur propriétaire', () => {
+    expect(isTarget('character', false, true)).toBe(true);
+  });
+  it('sans sélection : seulement le groupe, avec un joueur propriétaire', () => {
+    expect(isTarget('character', true, false)).toBe(true);
+    expect(isTarget('character', false, false)).toBe(false);
+  });
+  it('jamais un adversaire', () => {
+    expect(isTarget('adversary', true, true)).toBe(false);
   });
 });

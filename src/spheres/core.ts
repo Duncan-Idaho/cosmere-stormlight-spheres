@@ -229,3 +229,11 @@ export function applyOperations(piles: readonly Pile[], ops: Operations): Pile[]
   }));
   return [...result.values(), ...created];
 }
+
+/**
+ * Cible d'une highstorm : un `character`, comme pour Breathe Stormlight et le début de rencontre
+ * (qui drainent tout `character`) ; sans sélection, seulement ceux qui ont un joueur propriétaire.
+ */
+export function isTarget(type: string, hasPlayerOwner: boolean, selected: boolean): boolean {
+  return type === 'character' && (selected || hasPlayerOwner);
+}

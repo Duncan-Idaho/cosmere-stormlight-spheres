@@ -1,7 +1,8 @@
-// Highstorm : un bouton du MJ recharge les sphères dun des personnages joueurs visés.
+// Highstorm : un bouton du MJ recharge les sphères dun des personnages visés (jetons choisis, sinon le groupe).
 // « Le groupe » = les personnages (type `character`) qui ont au moins un joueur pour propriétaire ;
 // des jetons sélectionnés : seuls leurs personnages de ce groupe. Choix simple, à revoir si l'essai en jeu le contredit.
 import { MODULE_ID } from './constants';
+import { isTarget } from './spheres/core';
 import { dunCount, rechargeActor } from './spheres/actor';
 
 export const TOOL = 'csphHighstorm';
@@ -11,15 +12,16 @@ const t = (key: string, data?: Record<string, unknown>) =>
 
 const escape = (text: string) => foundry.utils.escapeHTML(text);
 
-/** Personnages joueurs visés : ceux des jetons sélectionnés, sinon tout le groupe. */
+/** Personnages visés : tout `character` des jetons sélectionnés, sinon ceux du groupe (avec un joueur propriétaire). */
 export function targets(): Actor[] {
   const controlled = (canvas?.tokens?.controlled ?? []) as unknown as { actor: Actor | null }[];
-  const pool = controlled.length
+  const selected = controlled.length > 0;
+  const pool = selected
     ? controlled.map((token) => token.actor)
     : [...(game.actors as unknown as Iterable<Actor>)];
   const seen = new Set<string>();
   return pool.filter((actor): actor is Actor => {
-    if (!actor || (actor.type as string) !== 'character' || !actor.hasPlayerOwner) return false;
+    if (!actor || !isTarget(actor.type, actor.hasPlayerOwner, selected)) return false;
     if (seen.has(actor.uuid)) return false;
     seen.add(actor.uuid);
     return true;

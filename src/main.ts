@@ -1,4 +1,5 @@
 import { MODULE_ID } from './constants';
+import { registerEncounterStart } from './encounter';
 import { drainActor, regroupActor } from './spheres/actor';
 
 Hooks.once('init', () => {
@@ -6,4 +7,5 @@ Hooks.once('init', () => {
   // Le cœur, pour les déclencheurs du module, les macros et le banc e2e.
   const module = game.modules?.get(MODULE_ID) as unknown as { api?: object } | undefined;
   if (module) module.api = { drainActor, regroupActor };
+  registerEncounterStart();
 });

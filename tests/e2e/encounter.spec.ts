@@ -1,0 +1,98 @@
+// Début de rencontre (#6) : remplissage des personnages joueurs, avec et sans Advanced Encounters.
+import { ALLY, ENCOUNTERS_ID, HERO, MAX_INVESTITURE, MODULE_ID } from './content';
+import { expect, test } from './fixtures';
+import { clickStartCombat, investiture } from './play';
+import { prepareCombat, resetActors } from './seed';
+
+const sphere = (size: string, quantity: number, currency = 'spheres') => ({
+  name: `Test diamond ${size}`,
+  type: 'loot',
+  img: `icons/svg/sphere_diamond_${size}.webp`,
+  system: { isMoney: true, quantity, price: { value: 1, currency } },
+});
+
+const summaries = (page: import('@playwright/test').Page) =>
+  page.evaluate(
+    (id) => game.messages.filter((m: any) => m.speaker?.alias === id).map((m: any) => m.content),
+    MODULE_ID,
+  );
+
+for (const withEncounters of [false, true]) {
+  test.describe(withEncounters ? 'avec Advanced Encounters' : 'sans Advanced Encounters', () => {
+    test.use({ extraModules: withEncounters ? [ENCOUNTERS_ID] : [] });
+
+    test('remplit en drainant, une fois, sans surpris ni ajout tardif', async ({ gm, player }) => {
+      const hero = await resetActors(gm);
+      await gm.evaluate(
+        async ({ uuid, items, ally }) => {
+          await (await fromUuid(uuid)).createEmbeddedDocuments('Item', items);
+          const other = game.actors.getName(ally);
+          await other.createEmbeddedDocuments('Item', [items[0]]);
+          await other.toggleStatusEffect('surprised', { active: true });
+        },
+        { uuid: hero.uuid, items: [sphere('mark', 3), sphere('chip', 5)], ally: ALLY },
+      );
+      await prepareCombat(gm);
+      // Un second jeton du même personnage.
+      await gm.evaluate(async (name) => {
+        const scene = game.scenes.active;
+        const actor = game.actors.getName(name);
+        const data = (
+          await actor.getTokenDocument({ x: 1500, y: 1500 }, { parent: scene })
+        ).toObject();
+        const [token] = await scene.createEmbeddedDocuments('Token', [data]);
+        await game.combat.createEmbeddedDocuments('Combatant', [
+          { tokenId: token.id, sceneId: scene.id, actorId: token.actorId },
+        ]);
+      }, HERO);
+
+      await clickStartCombat(gm);
+      // 3 marks + 1 lot de 5 chips = 4 points sur 7 manquants.
+      await expect.poll(() => investiture(gm, hero.uuid)).toBe(4);
+      await expect.poll(() => summaries(player)).toHaveLength(1);
+      await gm.waitForTimeout(1_000);
+      expect(await summaries(gm)).toHaveLength(1);
+      expect(await investiture(player, hero.uuid)).toBe(4);
+
+      const state = await gm.evaluate(
+        async ({ ally }) => {
+          const read = (actor: any) =>
+            actor.items
+              .filter((i: any) => i.type === 'loot')
+              .map((i: any) => `${i.system.price.currency}:${i.system.quantity}`)
+              .sort();
+          const other = game.actors.getName(ally);
+          return {
+            hero: read(game.actors.getName('Test Wanderer')),
+            ally: read(other),
+            allyInv: other.system.resources.inv.value,
+          };
+        },
+        { ally: ALLY },
+      );
+      expect(state.hero).toEqual(['dun:3', 'dun:5']);
+      expect(state.ally).toEqual(['spheres:3']);
+      expect(state.allyInv).toBe(0);
+      expect(MAX_INVESTITURE).toBe(7);
+
+      // Un personnage ajouté ensuite : rien d'automatique.
+      await gm.evaluate(async (ally) => {
+        const actor = game.actors.getName(ally);
+        await actor.toggleStatusEffect('surprised', { active: false });
+        const scene = game.scenes.active;
+        const data = (
+          await actor.getTokenDocument({ x: 900, y: 1500 }, { parent: scene })
+        ).toObject();
+        const [token] = await scene.createEmbeddedDocuments('Token', [data]);
+        await game.combat.createEmbeddedDocuments('Combatant', [
+          { tokenId: token.id, sceneId: scene.id, actorId: token.actorId },
+        ]);
+      }, ALLY);
+      await gm.waitForTimeout(1_000);
+      expect(
+        await gm.evaluate((n) => game.actors.getName(n).system.resources.inv.value, ALLY),
+      ).toBe(0);
+      expect(await summaries(gm)).toHaveLength(1);
+    });
+  });
+}

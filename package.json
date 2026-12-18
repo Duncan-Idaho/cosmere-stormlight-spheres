@@ -10,7 +10,9 @@
     "lint": "eslint . && prettier --check .",
     "format": "prettier --write .",
     "test": "vitest run",
-    "test:e2e": "npm run build && playwright test"
+    "test:e2e": "npm run build && playwright test",
+    "recette": "npm run build && playwright test -c playwright.recette.config.ts",
+    "recette:stop": "pwsh -File tests/e2e/lanceur/instance.ps1 arreter -Nom csph-recette"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",

@@ -8,6 +8,7 @@ import {
   planRecharge,
   planWrite,
   sizeOf,
+  stateOf,
   type Drain,
   type Operations,
   type Pile,
@@ -99,10 +100,17 @@ export const investitureOf = (actor: Actor): Investiture =>
   (actor.system as unknown as { resources: { inv: Investiture } }).resources.inv;
 
 /** Points manquants et points que les sphères rendraient, sans rien écrire. */
-export function previewRefill(actor: Actor): { missing: number; points: number } {
+export function previewRefill(actor: Actor): {
+  missing: number;
+  points: number;
+  /** Au moins une sphère chargée, même si elle ne rend rien (moins de 5 chips, taille inconnue). */
+  charged: boolean;
+} {
   const inv = investitureOf(actor);
   const missing = Math.max(0, Math.floor(inv.max.value - inv.value));
-  return { missing, points: planDrain(pilesOf(actor), missing).points };
+  const piles = pilesOf(actor);
+  const charged = piles.some((pile) => stateOf(pile.currency) === 'charged' && pile.quantity > 0);
+  return { missing, points: planDrain(piles, missing).points, charged };
 }
 
 /** Draine les sphères de l'acteur puis écrit l'investiture rendue. */

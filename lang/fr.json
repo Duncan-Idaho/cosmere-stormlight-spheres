@@ -7,7 +7,8 @@
       "Partial": "Recharge partielle : pas assez de sphères chargées pour remplir l'investiture.",
       "Unknown": "Sphères de taille inconnue laissées chargées : {names}.",
       "Full": "L'investiture est déjà pleine : Breathe Stormlight annulée.",
-      "Nothing": "Aucune sphère chargée à drainer : Breathe Stormlight annulée."
+      "Nothing": "Aucune sphère chargée à drainer : Breathe Stormlight annulée.",
+      "NotEnough": "Pas assez de sphères chargées pour 1 point d'investiture (il faut 5 chips) : Breathe Stormlight annulée."
     },
     "Highstorm": {
       "Tool": "Hautetempête : recharger les sphères",

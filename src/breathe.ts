@@ -66,13 +66,13 @@ export function registerBreathe(): void {
       'cosmere-rpg.preUseItem' as never,
       ((item: UsedItem, options: UseOptions) => {
         if (!concerns(item, options)) return;
-        const { missing, points } = previewRefill(options.actor!);
+        const { missing, points, charged } = previewRefill(options.actor!);
         if (missing <= 0) {
           ui.notifications!.warn(t('Breathe.Full'));
           return false;
         }
         if (points <= 0) {
-          ui.notifications!.warn(t('Breathe.Nothing'));
+          ui.notifications!.warn(t(charged ? 'Breathe.NotEnough' : 'Breathe.Nothing'));
           return false;
         }
       }) as never,

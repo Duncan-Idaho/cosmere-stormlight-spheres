@@ -23,7 +23,8 @@ export async function setModules(page: Page, extra: string[], shipped = true): P
     async ({ wanted, known, encounters }) => {
       const missing = wanted.filter((id) => !game.modules.get(id));
       if (missing.length) throw new Error(`modules absents de l'instance : ${missing.join(', ')}`);
-      if (known.every((id) => game.modules.get(id).active === wanted.includes(id))) return false;
+      if (known.every((id) => (game.modules.get(id)?.active ?? false) === wanted.includes(id)))
+        return false;
       const configuration = { ...game.settings.get('core', 'moduleConfiguration') };
       for (const id of known) configuration[id] = wanted.includes(id);
       await game.settings.set('core', 'moduleConfiguration', configuration);

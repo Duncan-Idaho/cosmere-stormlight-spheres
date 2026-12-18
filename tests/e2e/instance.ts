@@ -58,11 +58,27 @@ export function startInstance(
   try {
     // Supprimer d'abord : le monde d'essai est recréé à chaque lancement.
     runInstanceScript(`supprimer ${nameArg}`);
+    prepare?.(instanceFolder(name));
+    return launch(modules, name, generation);
+  } catch (error) {
+    stop();
+    throw error;
+  }
+}
+
+/** Ouvre une instance sans jamais l'effacer (recette de l'humain) ; déjà lancée, elle est reprise. */
+export const openInstance = (name: string, modules: string[]): Instance => launch(modules, name);
+
+function launch(modules: string[], name: string, generation?: number): Instance {
+  const nameArg = `-Nom ${quote(name)}`;
+  const stop = () => {
+    runInstanceScript(`arreter ${nameArg}`);
+  };
+  try {
     // La licence signée de la racine suffit ; le fichier de secrets ne sert qu'à la première activation.
     const secrets = process.env.FOUNDRY_SECRETS_FILE
       ? ` -Secrets ${quote(path.resolve(process.env.FOUNDRY_SECRETS_FILE))}`
       : '';
-    prepare?.(instanceFolder(name));
     const list = modules.map((dir) => quote(path.resolve(dir))).join(',');
     // Sans module à lier : instance nue.
     const link = list ? ` -Module ${list}` : '';

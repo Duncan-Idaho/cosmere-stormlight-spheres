@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
   applyOperations,
   isTarget,
+  oppositeOf,
   keyOf,
   planDrain,
   planRecharge,
@@ -255,5 +256,32 @@ describe('isTarget', () => {
   });
   it('jamais un adversaire', () => {
     expect(isTarget('adversary', true, true)).toBe(false);
+  });
+});
+
+describe("bascule d'une pile (fiche d'équipement)", () => {
+  it('oppositeOf : chargée ↔ dun, inconnue → null', () => {
+    expect(oppositeOf('spheres')).toBe('dun');
+    expect(oppositeOf('dun')).toBe('charged');
+    expect(oppositeOf('gp')).toBeNull();
+  });
+
+  it("une partie d'une pile dun passe chargée, se regroupe avec les chargées, valeur conservée", () => {
+    const dun = pile('mark', 5, 'dun');
+    const charged = pile('mark', 2, 'spheres');
+    const after = applyOperations(
+      [dun, charged],
+      planWrite([dun, charged], new Map([[dun.id, 3]]), 'charged'),
+    );
+    expect(count(after, 'spheres', 'mark')).toBe(5);
+    expect(count(after, 'dun', 'mark')).toBe(2);
+    expect(after).toHaveLength(2);
+    expect(value(after)).toBe(value([dun, charged]));
+  });
+
+  it("deux piles d'état différent ne fusionnent jamais", () => {
+    const a = pile('chip', 4, 'dun');
+    const b = pile('chip', 4, 'spheres');
+    expect(planWrite([a, b])).toEqual({ update: [], create: [], remove: [] });
   });
 });

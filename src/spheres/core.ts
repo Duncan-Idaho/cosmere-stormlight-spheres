@@ -237,3 +237,9 @@ export function applyOperations(piles: readonly Pile[], ops: Operations): Pile[]
 export function isTarget(type: string, hasPlayerOwner: boolean, selected: boolean): boolean {
   return type === 'character' && (selected || hasPlayerOwner);
 }
+
+/** L'état opposé : une pile chargée passe dun, une pile dun passe chargée ; `null` si la monnaie est inconnue. */
+export function oppositeOf(currency: string): State | null {
+  const state = stateOf(currency);
+  return state === 'charged' ? 'dun' : state === 'dun' ? 'charged' : null;
+}

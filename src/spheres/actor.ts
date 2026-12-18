@@ -3,6 +3,7 @@
 import {
   CURRENCY,
   keyOf,
+  oppositeOf,
   planDrain,
   planRecharge,
   planWrite,
@@ -134,4 +135,19 @@ export async function rechargeActor(actor: Actor): Promise<number> {
 /** Nombre de sphères dun de l'acteur. */
 export function dunCount(actor: Actor): number {
   return [...planRecharge(pilesOf(actor)).values()].reduce((sum, count) => sum + count, 0);
+}
+
+/**
+ * Fiche d'équipement : fait passer `count` sphères de la pile `id` à l'état opposé (la pile entière
+ * par défaut), puis regroupe. Les deux sens, une seule écriture ; la valeur totale ne change pas.
+ */
+export async function toggleActor(actor: Actor, id: string, count?: number): Promise<boolean> {
+  const piles = pilesOf(actor);
+  const pile = piles.find((candidate) => candidate.id === id);
+  const to = pile && oppositeOf(pile.currency);
+  if (!pile || !to) return false;
+  const moved = Math.min(Math.floor(count ?? pile.quantity), pile.quantity);
+  if (!(moved > 0)) return false;
+  await writeOperations(actor, planWrite(piles, new Map([[id, moved]]), to));
+  return true;
 }

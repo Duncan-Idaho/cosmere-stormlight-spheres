@@ -20,6 +20,16 @@
       "NoTarget": "Highstorm: no player character to recharge.",
       "NothingToRecharge": "Highstorm: no dun sphere to recharge."
     },
+    "Sheet": {
+      "Charged": "Charged",
+      "Dun": "Dun",
+      "Recharge": "Recharge (make charged)",
+      "Discharge": "Make dun",
+      "RechargeTitle": "Recharge spheres",
+      "DischargeTitle": "Make spheres dun",
+      "Count": "How many spheres (1 to {max})?",
+      "Apply": "Apply"
+    },
     "Encounter": {
       "Title": "Stormlight at the start of the encounter",
       "Filled": "{name}: investiture filled (+{points}).",

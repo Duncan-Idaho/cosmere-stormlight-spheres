@@ -8,6 +8,17 @@
       "Unknown": "Sphères de taille inconnue laissées chargées : {names}.",
       "Full": "L'investiture est déjà pleine : Breathe Stormlight annulée.",
       "Nothing": "Aucune sphère chargée à drainer : Breathe Stormlight annulée."
+    },
+    "Highstorm": {
+      "Tool": "Hautetempête : recharger les sphères",
+      "Title": "Hautetempête",
+      "Confirm": "Recharger les sphères dun de ces personnages ? L'investiture ne change pas.",
+      "Dun": "{count} dun",
+      "Recharge": "Recharger",
+      "Cancel": "Annuler",
+      "Recharged": "Sphères rechargées : {names}.",
+      "NoTarget": "Hautetempête : aucun personnage joueur à recharger.",
+      "NothingToRecharge": "Hautetempête : aucune sphère dun à recharger."
     }
   }
 }

@@ -1,6 +1,15 @@
 // Lecture et écriture des sphères d'un acteur : peu d'opérations (une création, une mise à jour,
 // une suppression au plus). L'investiture n'est pas touchée ici.
-import { CURRENCY, planDrain, planWrite, type Drain, type Operations, type Pile } from './core';
+import {
+  CURRENCY,
+  keyOf,
+  planDrain,
+  planRecharge,
+  planWrite,
+  type Drain,
+  type Operations,
+  type Pile,
+} from './core';
 
 /** Objet de monnaie tel que le module le lit (le système n'est pas typé ici). */
 interface SphereItem {
@@ -13,27 +22,6 @@ interface SphereItem {
 type ItemData = Record<string, unknown> & {
   system: { quantity: number; price: { currency: string } };
 };
-
-/** Les champs qui ne distinguent pas deux piles : identité, quantité, état, rangement. */
-const IGNORED = ['_id', 'sort', 'folder', 'ownership', '_stats', 'flags'] as const;
-
-function stable(value: unknown): string {
-  return JSON.stringify(value, (_key, inner) =>
-    inner && typeof inner === 'object' && !Array.isArray(inner)
-      ? Object.fromEntries(Object.entries(inner).sort(([a], [b]) => a.localeCompare(b)))
-      : inner,
-  );
-}
-
-/** Résumé de tout ce qui distingue une pile d'une autre, hors quantité et état. */
-export function keyOf(data: Record<string, unknown>): string {
-  const copy = foundry.utils.deepClone(data) as Record<string, unknown>;
-  for (const field of IGNORED) delete copy[field];
-  const system = copy.system as { quantity?: unknown; price?: { currency?: unknown } } | undefined;
-  delete system?.quantity;
-  delete system?.price?.currency;
-  return stable(copy);
-}
 
 /** Les sphères de l'acteur : objets `loot` marqués monnaie dont la monnaie est connue. */
 export function pilesOf(actor: Actor): Pile[] {
@@ -84,4 +72,18 @@ export async function drainActor(actor: Actor, missing: number): Promise<Drain> 
 /** Regroupe les piles identiques de même état, sans rien drainer. */
 export async function regroupActor(actor: Actor): Promise<void> {
   await writeOperations(actor, planWrite(pilesOf(actor)));
+}
+
+/** Highstorm : passe chargées toutes les sphères dun et regroupe ; rend leur nombre. L'investiture ne bouge pas. */
+export async function rechargeActor(actor: Actor): Promise<number> {
+  const piles = pilesOf(actor);
+  const moves = planRecharge(piles);
+  if (!moves.size) return 0;
+  await writeOperations(actor, planWrite(piles, moves, 'charged'));
+  return [...moves.values()].reduce((sum, count) => sum + count, 0);
+}
+
+/** Nombre de sphères dun de l'acteur. */
+export function dunCount(actor: Actor): number {
+  return [...planRecharge(pilesOf(actor)).values()].reduce((sum, count) => sum + count, 0);
 }

@@ -88,6 +88,57 @@ export function planDrain(piles: readonly Pile[], missing: number): Drain {
   return { points, toDun, unknown };
 }
 
+/** Highstorm : toutes les sphères dun, entières, à passer chargées (`planWrite(piles, moves, 'charged')`). */
+export function planRecharge(piles: readonly Pile[]): Map<string, number> {
+  const moves = new Map<string, number>();
+  for (const pile of piles) {
+    if (stateOf(pile.currency) === 'dun' && pile.quantity > 0) moves.set(pile.id, pile.quantity);
+  }
+  return moves;
+}
+
+/** Retire récursivement les objets vides : des `flags` vides ou absents sont égaux. */
+function pruned(value: unknown): unknown {
+  if (Array.isArray(value)) return value;
+  if (!value || typeof value !== 'object') return value;
+  const entries = Object.entries(value)
+    .map(([key, inner]) => [key, pruned(inner)] as const)
+    .filter(
+      ([, inner]) =>
+        !(
+          inner &&
+          typeof inner === 'object' &&
+          !Array.isArray(inner) &&
+          !Object.keys(inner).length
+        ),
+    );
+  return Object.fromEntries(entries);
+}
+
+/** Les champs qui ne distinguent pas deux piles : identité, quantité, état, rangement. */
+const IGNORED = ['_id', 'sort', 'folder', 'ownership', '_stats'] as const;
+
+function stable(value: unknown): string {
+  return JSON.stringify(value, (_key, inner) =>
+    inner && typeof inner === 'object' && !Array.isArray(inner)
+      ? Object.fromEntries(Object.entries(inner).sort(([a], [b]) => a.localeCompare(b)))
+      : inner,
+  );
+}
+
+/**
+ * Résumé de tout ce qui distingue une pile d'une autre, hors quantité et état. Les `flags` des
+ * autres modules comptent (vides ou absents : égaux), pour qu'une fusion n'en perde aucun.
+ */
+export function keyOf(data: Record<string, unknown>): string {
+  const copy = structuredClone(data);
+  for (const field of IGNORED) delete copy[field];
+  const system = copy.system as { quantity?: unknown; price?: { currency?: unknown } } | undefined;
+  delete system?.quantity;
+  delete system?.price?.currency;
+  return stable(pruned(copy));
+}
+
 interface Target {
   id: string | null;
   from: string;
@@ -97,23 +148,27 @@ interface Target {
 }
 
 /**
- * Coupe les piles (`toDun` : sphères qui passent en dun), puis regroupe toutes les piles de même
- * état et de même `key` en une seule. Calcule le moins d'écritures possible.
+ * Coupe les piles (`moves` : sphères qui passent à l'état `to`, dun par défaut ; une pile déjà à cet
+ * état est ignorée), puis regroupe toutes les piles de même état et de même `key` en une seule.
+ * Calcule le moins d'écritures possible.
  */
 export function planWrite(
   piles: readonly Pile[],
-  toDun: ReadonlyMap<string, number> = new Map(),
+  moves: ReadonlyMap<string, number> = new Map(),
+  to: State = 'dun',
 ): Operations {
+  const destination = CURRENCY[to];
   const targets: Target[] = [];
   for (const pile of piles) {
-    const moved = Math.min(Math.max(0, toDun.get(pile.id) ?? 0), pile.quantity);
+    const wanted = pile.currency === destination ? 0 : (moves.get(pile.id) ?? 0);
+    const moved = Math.min(Math.max(0, wanted), pile.quantity);
     const kept = pile.quantity - moved;
     const base = { from: pile.id, key: pile.key };
     if (moved > 0 && kept > 0) {
       targets.push({ ...base, id: pile.id, quantity: kept, currency: pile.currency });
-      targets.push({ ...base, id: null, quantity: moved, currency: CURRENCY.dun });
+      targets.push({ ...base, id: null, quantity: moved, currency: destination });
     } else if (moved > 0) {
-      targets.push({ ...base, id: pile.id, quantity: moved, currency: CURRENCY.dun });
+      targets.push({ ...base, id: pile.id, quantity: moved, currency: destination });
     } else {
       targets.push({ ...base, id: pile.id, quantity: kept, currency: pile.currency });
     }
@@ -173,4 +228,12 @@ export function applyOperations(piles: readonly Pile[], ops: Operations): Pile[]
     currency,
   }));
   return [...result.values(), ...created];
+}
+
+/**
+ * Cible d'une highstorm : un `character`, comme pour Breathe Stormlight et le début de rencontre
+ * (qui drainent tout `character`) ; sans sélection, seulement ceux qui ont un joueur propriétaire.
+ */
+export function isTarget(type: string, hasPlayerOwner: boolean, selected: boolean): boolean {
+  return type === 'character' && (selected || hasPlayerOwner);
 }

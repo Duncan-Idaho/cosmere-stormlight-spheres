@@ -19,6 +19,16 @@
       "Recharged": "Sphères rechargées : {names}.",
       "NoTarget": "Hautetempête : aucun personnage joueur à recharger.",
       "NothingToRecharge": "Hautetempête : aucune sphère dun à recharger."
+    },
+    "Sheet": {
+      "Charged": "Chargée",
+      "Dun": "Dun",
+      "Recharge": "Recharger (rendre chargée)",
+      "Discharge": "Rendre dun",
+      "RechargeTitle": "Recharger des sphères",
+      "DischargeTitle": "Rendre des sphères dun",
+      "Count": "Combien de sphères (1 à {max}) ?",
+      "Apply": "Appliquer"
     }
   }
 }

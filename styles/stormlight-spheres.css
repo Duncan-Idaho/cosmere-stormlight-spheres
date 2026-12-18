@@ -1,1 +1,23 @@
 /* Classes propres au module : préfixe csph-. */
+
+.csph-state {
+  display: inline-flex;
+  gap: 0.25em;
+  align-items: center;
+  margin-left: 0.5em;
+  padding: 0 0.4em;
+  border: 1px solid currentColor;
+  border-radius: 3px;
+  font-size: 0.8em;
+}
+.csph-state.csph-dun {
+  border-style: dashed;
+  opacity: 0.75;
+}
+.csph-toggle {
+  cursor: pointer;
+}
+.csph-dialog input {
+  width: 5em;
+  margin-left: 0.5em;
+}

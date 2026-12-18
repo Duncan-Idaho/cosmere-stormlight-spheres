@@ -1,5 +1,16 @@
 {
   "CSPH": {
-    "Title": "Stormlight Spheres"
+    "Title": "Stormlight Spheres",
+    "Highstorm": {
+      "Tool": "Hautetempête : recharger les sphères",
+      "Title": "Hautetempête",
+      "Confirm": "Recharger les sphères dun de ces personnages ? L'investiture ne change pas.",
+      "Dun": "{count} dun",
+      "Recharge": "Recharger",
+      "Cancel": "Annuler",
+      "Recharged": "Sphères rechargées : {names}.",
+      "NoTarget": "Hautetempête : aucun personnage joueur à recharger.",
+      "NothingToRecharge": "Hautetempête : aucune sphère dun à recharger."
+    }
   }
 }

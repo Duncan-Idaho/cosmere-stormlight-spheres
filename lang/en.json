@@ -1,5 +1,16 @@
 {
   "CSPH": {
-    "Title": "Stormlight Spheres"
+    "Title": "Stormlight Spheres",
+    "Highstorm": {
+      "Tool": "Highstorm: recharge spheres",
+      "Title": "Highstorm",
+      "Confirm": "Recharge the dun spheres of these characters? Investiture does not change.",
+      "Dun": "{count} dun",
+      "Recharge": "Recharge",
+      "Cancel": "Cancel",
+      "Recharged": "Spheres recharged: {names}.",
+      "NoTarget": "Highstorm: no player character to recharge.",
+      "NothingToRecharge": "Highstorm: no dun sphere to recharge."
+    }
   }
 }

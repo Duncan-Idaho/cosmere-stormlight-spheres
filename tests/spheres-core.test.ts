@@ -1,5 +1,13 @@
 import { describe, expect, it } from 'vitest';
-import { applyOperations, planDrain, planWrite, sizeOf, type Pile } from '../src/spheres/core';
+import {
+  applyOperations,
+  keyOf,
+  planDrain,
+  planRecharge,
+  planWrite,
+  sizeOf,
+  type Pile,
+} from '../src/spheres/core';
 
 let counter = 0;
 const pile = (
@@ -162,5 +170,76 @@ describe('planWrite : regroupement', () => {
       create: [],
       remove: [],
     });
+  });
+});
+
+describe('planWrite : dans les deux sens', () => {
+  it('une partie d’une pile dun redevient chargée', () => {
+    const dun = pile('mark', 5, 'dun');
+    const ops = planWrite([dun], new Map([[dun.id, 2]]), 'charged');
+    const after = applyOperations([dun], ops);
+    expect(count(after, 'spheres')).toBe(2);
+    expect(count(after, 'dun')).toBe(3);
+  });
+
+  it('une pile dun entière rejoint la pile chargée identique', () => {
+    const charged = pile('mark', 1);
+    const dun = pile('mark', 4, 'dun');
+    const after = applyOperations(
+      [charged, dun],
+      planWrite([charged, dun], planRecharge([charged, dun]), 'charged'),
+    );
+    expect(after).toHaveLength(1);
+    expect(after[0]).toMatchObject({ quantity: 5, currency: 'spheres' });
+  });
+
+  it('ignore une pile déjà dans l’état visé', () => {
+    const charged = pile('mark', 3);
+    expect(planWrite([charged], new Map([[charged.id, 3]]), 'charged')).toEqual({
+      update: [],
+      create: [],
+      remove: [],
+    });
+  });
+
+  it('recharger conserve la valeur ; rien à recharger : rien à écrire', () => {
+    const piles = [
+      pile('mark', 2, 'dun'),
+      pile('broam', 1, 'dun'),
+      pile('chip', 4),
+      pile('chip', 3, 'dun'),
+    ];
+    const after = applyOperations(piles, planWrite(piles, planRecharge(piles), 'charged'));
+    expect(value(after)).toBe(value(piles));
+    expect(count(after, 'dun')).toBe(0);
+    expect(after).toHaveLength(3);
+    const none = [pile('mark', 2)];
+    expect(planRecharge(none).size).toBe(0);
+  });
+});
+
+describe('keyOf : flags', () => {
+  const base = () => ({
+    name: 'x',
+    img: 'a.webp',
+    system: { quantity: 3, price: { currency: 'dun', value: 1 } },
+  });
+
+  it('flags vides ou absents : égaux', () => {
+    expect(keyOf({ ...base(), flags: {} })).toBe(keyOf(base()));
+    expect(keyOf({ ...base(), flags: { other: {} } })).toBe(keyOf(base()));
+  });
+
+  it('des flags différents distinguent deux piles', () => {
+    const a = keyOf({ ...base(), flags: { other: { tag: 1 } } });
+    expect(a).not.toBe(keyOf(base()));
+    expect(a).not.toBe(keyOf({ ...base(), flags: { other: { tag: 2 } } }));
+    expect(a).toBe(
+      keyOf({
+        ...base(),
+        flags: { other: { tag: 1 } },
+        system: { quantity: 9, price: { currency: 'spheres', value: 1 } },
+      }),
+    );
   });
 });

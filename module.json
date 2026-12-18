@@ -1,0 +1,27 @@
+{
+  "id": "cosmere-stormlight-spheres",
+  "title": "Cosmere Stormlight Spheres",
+  "description": "<p>Track infused and dun spheres: breathing in Stormlight drains them, a highstorm infuses them again.</p><p><strong>AI notice:</strong> this module is written by an AI (Claude), under human direction.</p>",
+  "version": "0.0.0",
+  "authors": [{ "name": "Edouard Paumier" }],
+  "compatibility": { "minimum": "13", "verified": "13.351" },
+  "relationships": {
+    "systems": [{ "id": "cosmere-rpg", "type": "system", "compatibility": { "minimum": "3.0.0" } }],
+    "requires": [
+      {
+        "id": "cosmere-rpg-stormlight-handbook",
+        "type": "module",
+        "compatibility": { "minimum": "3.0.0" }
+      }
+    ]
+  },
+  "esmodules": ["cosmere-stormlight-spheres.js"],
+  "styles": ["styles/stormlight-spheres.css"],
+  "languages": [
+    { "lang": "en", "name": "English", "path": "lang/en.json" },
+    { "lang": "fr", "name": "Français", "path": "lang/fr.json" }
+  ],
+  "url": "https://github.com/Duncan-Idaho/cosmere-stormlight-spheres",
+  "license": "LICENSE",
+  "readme": "README.md"
+}

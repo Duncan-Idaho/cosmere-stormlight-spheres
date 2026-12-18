@@ -1,6 +1,14 @@
 {
   "CSPH": {
     "Title": "Stormlight Spheres",
+    "Breathe": {
+      "Result": "{name} inspire la Lumière de la tempête : +{points} d'investiture ({value}/{max}).",
+      "Drained": "Sphères drainées : {marks} mark(s), {broams} broam(s), {chips} chip(s).",
+      "Partial": "Recharge partielle : pas assez de sphères chargées pour remplir l'investiture.",
+      "Unknown": "Sphères de taille inconnue laissées chargées : {names}.",
+      "Full": "L'investiture est déjà pleine : Breathe Stormlight annulée.",
+      "Nothing": "Aucune sphère chargée à drainer : Breathe Stormlight annulée."
+    },
     "Encounter": {
       "Title": "Stormlight au début de la rencontre",
       "Filled": "{name} : investiture remplie (+{points}).",

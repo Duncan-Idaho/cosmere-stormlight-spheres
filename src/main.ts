@@ -1,6 +1,9 @@
 import { MODULE_ID } from './constants';
+import { registerBreathe } from './breathe';
 import { registerEncounterStart } from './encounter';
 import { drainActor, regroupActor } from './spheres/actor';
+
+registerBreathe();
 
 Hooks.once('init', () => {
   console.log(`${MODULE_ID} | init`);

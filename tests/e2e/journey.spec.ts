@@ -171,3 +171,43 @@ test.describe('avec Advanced Encounters, action annulée', () => {
     });
   }
 });
+
+test.describe('avec Advanced Encounters, sphères chargées en rencontre', () => {
+  test.use({ extraModules: [ENCOUNTERS_ID] });
+
+  for (const who of ['gm', 'player'] as const) {
+    test(`investiture à 0, sphères chargées : remplie, 2 actions décomptées, valeur inchangée, en ${who === 'gm' ? 'MJ' : 'joueur'}`, async ({
+      gm,
+      player,
+    }) => {
+      const page = who === 'gm' ? gm : player;
+      const hero = await resetActors(gm);
+      await prepareCombat(gm);
+      await clickStartCombat(gm);
+      // Le début de rencontre remplit déjà le héros (ici sans sphères : rien) ; il reçoit ensuite ses sphères.
+      await gm.evaluate(
+        async ({ uuid, items, name }) => {
+          await (await fromUuid(uuid)).createEmbeddedDocuments('Item', items);
+          await game.combat.setCurrentTurnFromCombatant(
+            game.combat.combatants.find((c: any) => c.name === name),
+          );
+        },
+        { uuid: hero.uuid, items: [sphere('mark', 3), sphere('broam', 4)], name: HERO },
+      );
+      const total = 3 * WEIGHTS.mark + 4 * WEIGHTS.broam;
+      await expect.poll(async () => (await spheres(page)).value).toBe(total);
+      expect(await investiture(gm, hero.uuid)).toBe(0);
+      await expect.poll(() => actionsLeft(page)).toBe(3);
+
+      await clickUse(page, hero.breathe);
+      await expect.poll(() => investiture(gm, hero.uuid)).toBe(7);
+      await expect.poll(() => cards(gm, hero.breathe)).toBe(1);
+      await expect.poll(() => actionsLeft(gm)).toBe(1);
+      // 3 marks puis 4 broams : 7 points, tout est drainé.
+      await expect
+        .poll(async () => (await spheres(gm)).result)
+        .toEqual({ 'dun:mark': 3, 'dun:broam': 4 });
+      expect((await spheres(gm)).value).toBe(total);
+    });
+  }
+});

@@ -1,0 +1,8 @@
+{
+  "id": "csph-e2e-approche",
+  "title": "Stormlight Spheres approach (e2e)",
+  "description": "Mechanisms under test. Never shipped.",
+  "version": "0.0.0",
+  "compatibility": { "minimum": "13" },
+  "esmodules": ["approche.js"]
+}

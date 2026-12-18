@@ -1,0 +1,8 @@
+{
+  "id": "cosmere-rpg-stormlight-handbook",
+  "title": "Fictional handbook (e2e)",
+  "description": "Stand-in for the test bench: registers the dun currency. Contains nothing from the real module.",
+  "version": "3.0.1",
+  "compatibility": { "minimum": "13" },
+  "esmodules": ["handbook.js"]
+}

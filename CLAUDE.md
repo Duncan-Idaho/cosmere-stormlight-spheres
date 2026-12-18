@@ -42,8 +42,8 @@ versions sont tenues à jour par des issues de ce dépôt quand elles changent.
 
 ## Ce qu'il faut savoir
 
-Sources : `the-metalworks/cosmere-rpg`, tag `release-3.1.2`, sauf mention contraire. Lu dans le code et les données, pas
-encore essayé en jeu.
+Sources : `the-metalworks/cosmere-rpg`, tag `release-3.1.2`, sauf mention contraire. ✔ : constaté en jeu par le banc
+(#3, `npm run test:e2e`), avec une doublure du Handbook ; les autres sont lus dans le code et les données seulement.
 
 - **État** : une sphère est un objet `loot` avec `system.isMoney` ; `system.price.currency` vaut `spheres` (chargée) ou
   `dun`. Le Handbook enregistre `dun` avec les dénominations et les taux de `spheres` ; le système seul n'a que
@@ -54,17 +54,26 @@ encore essayé en jeu.
 - **Taille d'une sphère** : ni la dénomination du prix (presque toujours `mark`, même pour un broam ou un chip), ni la
   valeur seule ne la donnent (5 marks : chip d'améthyste ou mark de grenat). Le nom de l'image la donne sans dépendre
   de la langue : `sphere_<gemme>_<taille>.webp`, dans le système (`src/packs/items/stormlight/loot`) comme dans le
-  Handbook. L'uuid source (`_stats.compendiumSource`) peut compléter.
+  Handbook. ✔ La copie dans un acteur garde l'image (les 30 sphères du système), aussi une fois `dun`.
+- ✔ L'uuid source (`_stats.compendiumSource`) est **vide** pour un objet glissé d'un compendium sur la fiche : le dépôt du
+  système ne le note pas (`src/system/applications/actor/base.ts`, `_onDrop`). Ne pas compter dessus.
 - **Breathe Stormlight** : action de `system.id` `breathe-stormlight`, 2 actions, copiée dans les acteurs. Une règle sur
   l'événement `use` (macro en ligne) met l'investiture au maximum.
-- **Neutraliser cette règle** : le moteur d'événements ignore une règle `disabled`
-  (`src/system/hooks/item-event-system/index.ts`, `fireEvent`) ; `cosmere-rpg.preUseItem` part avant, et `false` annule
-  l'action (`src/system/documents/item.ts`). Piste : désactiver la règle **en mémoire**, sans rien enregistrer, pour que
-  l'action redevienne celle d'origine une fois le module désactivé.
-- `cosmere-rpg.useItem` est émis après la carte de chat, sur le seul client qui utilise l'action.
-- **Début de rencontre** : hook `combatStart`, émis par Foundry et par Advanced Encounters, qui remplace `startCombat`
-  (`src/module/documents/combat.ts` de son dépôt). Il ne part que sur le client qui lance la rencontre.
-- **Surpris** : état `surprised` (`actor.statuses`, `src/system/types/cosmere.ts`).
+- ✔ **Neutraliser cette règle** : envelopper à `setup` la `condition` de l'événement `use`
+  (`CONFIG.COSMERE.items.events.types.use`), relue à chaque usage (`src/system/hooks/item-event-system/index.ts`), et
+  rendre `false` pour *Breathe Stormlight* utilisée par un personnage joueur (`options.actor`, non `item.actor`). Rien
+  n'est touché dans l'item, la carte de chat reste, et sans le module l'action est celle d'origine. Limite : toute autre
+  règle `use` posée sur cette action est ignorée aussi. Modèle : `tests/e2e/modules/approche/approche.js`.
+- ✔ Repli, pour viser une seule règle : `disabled` en mémoire, posé dans un hook `cosmere-rpg.useItem` enregistré à `init`
+  (donc avant le moteur, enregistré à `ready`) et retiré par `setTimeout`. Pas dès `preUseItem` : tout changement de
+  l'acteur refait ses items et efface `disabled`.
+- ✔ `cosmere-rpg.preUseItem` part avant, et `false` annule l'action : ni carte, ni action décomptée par Advanced
+  Encounters. Menée à bout avec la règle neutralisée, l'action y coûte bien ses 2 actions.
+- `cosmere-rpg.useItem` est émis après la carte de chat, ✔ sur le seul client qui utilise l'action (MJ ou joueur).
+- ✔ **Début de rencontre** : hook `combatStart`, émis une fois, sur le seul client qui lance la rencontre, avec ou sans
+  Advanced Encounters, qui remplace `startCombat` (`src/module/documents/combat.ts` de son dépôt). `turn` y vaut `null`
+  avec lui, `0` sans lui. Le hook n'est pas attendu.
+- ✔ **Surpris** : état `surprised` (`actor.statuses`, `src/system/types/cosmere.ts`), lisible dès `combatStart`.
 - Foundry 13 est la version de travail ; rien qui casse en 14 : pas d'AppV1 nouvelle, pas de jQuery dans les hooks de
   rendu, éléments DOM natifs.
 
@@ -100,6 +109,16 @@ Prérequis du poste (Windows, PowerShell 7), fournis hors de ce dépôt et régl
 Les fichiers du lanceur sont une copie : on ne les modifie pas ici (une nouvelle copie arrive par une issue de ce
 dépôt) ; un défaut se signale dans « Pour le pilote ».
 
+## Banc e2e (`tests/e2e/`)
+
+`npm run test:e2e` : construit le module, lance une instance neuve et joue les essais Playwright, en MJ et en joueur. Sur
+le poste seulement, pas dans la CI. `npx playwright install chromium` au besoin.
+
+- `modules/handbook/` : doublure fictive du Handbook, sous son identifiant, que notre `module.json` exige : la monnaie
+  `dun`. L'action *Breathe Stormlight* fictive est dans `content.ts`. `modules/approche/` : mécanismes à l'essai.
+- `test.use({ extraModules: [...] })` choisit les modules actifs, dont Advanced Encounters.
+- `E2E_KEEP=1` laisse l'instance en marche ; `E2E_URL=<adresse>` la reprend sans la refaire.
+
 ## Développement
 
 ```
@@ -108,6 +127,7 @@ npm run build      # le module, dans dist/
 npm run typecheck
 npm run lint       # npm run format pour corriger
 npm test
+npm run test:e2e   # sur le poste seulement
 ```
 
 - Vite, une entrée (`src/main.ts`) ; `dist/` est le dossier du module.

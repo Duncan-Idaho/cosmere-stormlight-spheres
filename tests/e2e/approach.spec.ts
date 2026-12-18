@@ -1,4 +1,5 @@
-// Essai de l'approche (#3) : ce que le CLAUDE.md disait d'après le seul code du système.
+// Essai de l'approche (#3) : ce que le CLAUDE.md disait d'après le seul code du système. Il éprouve le système et le
+// module d'essai : notre module est désactivé (il neutralise lui-même la règle, ce que breathe.spec.ts couvre).
 import {
   ALLY,
   APPROACH_ID,
@@ -29,7 +30,7 @@ for (const withEncounters of [false, true]) {
   const encounters = withEncounters ? [ENCOUNTERS_ID] : [];
 
   test.describe(withEncounters ? 'avec Advanced Encounters' : 'sans Advanced Encounters', () => {
-    test.use({ extraModules: [APPROACH_ID, ...encounters] });
+    test.use({ extraModules: [APPROACH_ID, ...encounters], shippedModule: false });
 
     test('la règle se neutralise en mémoire ; module désactivé, elle revient', async ({
       gm,
@@ -54,7 +55,7 @@ for (const withEncounters of [false, true]) {
       }
 
       // Module d'essai désactivé : le même personnage, la même action.
-      await setModules(gm, encounters);
+      await setModules(gm, encounters, false);
       await player.reload();
       await waitForReady(player);
       for (const page of [player, gm]) {
@@ -94,7 +95,7 @@ for (const withEncounters of [false, true]) {
 }
 
 test.describe('avec Advanced Encounters, en rencontre', () => {
-  test.use({ extraModules: [APPROACH_ID, ENCOUNTERS_ID] });
+  test.use({ extraModules: [APPROACH_ID, ENCOUNTERS_ID], shippedModule: false });
 
   test('2 actions décomptées ; action annulée, rien de dépensé', async ({ gm, player }) => {
     const hero = await resetActors(gm);
@@ -135,7 +136,7 @@ test.describe('avec Advanced Encounters, en rencontre', () => {
 });
 
 test.describe('données', () => {
-  test.use({ extraModules: [APPROACH_ID] });
+  test.use({ extraModules: [APPROACH_ID], shippedModule: false });
 
   test('un changement de l’acteur efface une règle désactivée en mémoire', async ({ gm }) => {
     const hero = await resetActors(gm);

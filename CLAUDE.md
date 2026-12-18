@@ -115,7 +115,9 @@ dépôt) ; un défaut se signale dans « Pour le pilote ».
 le poste seulement, pas dans la CI. `npx playwright install chromium` au besoin.
 
 - `modules/handbook/` : doublure fictive du Handbook, sous son identifiant, que notre `module.json` exige : la monnaie
-  `dun`. L'action *Breathe Stormlight* fictive est dans `content.ts`. `modules/approche/` : mécanismes à l'essai.
+  `dun`. L'action *Breathe Stormlight* fictive est dans `content.ts`. `modules/approche/` : mécanismes à l'essai ; `approach.spec.ts` les éprouve avec notre module
+  **désactivé** (`shippedModule: false`), puisqu'il neutralise lui-même la règle : le comportement livré est couvert par
+  `breathe.spec.ts` et `journey.spec.ts` (parcours entier, valeur des sphères constante).
 - `test.use({ extraModules: [...] })` choisit les modules actifs, dont Advanced Encounters.
 - `E2E_KEEP=1` laisse l'instance en marche ; `E2E_URL=<adresse>` la reprend sans la refaire.
 

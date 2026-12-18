@@ -6,6 +6,8 @@ import { setModules } from './seed';
 interface Fixtures {
   /** Modules actifs en plus du nôtre et de la doublure du Handbook. */
   extraModules: string[];
+  /** Notre module est actif (défaut) ; faux pour éprouver le système et les modules d'essai seuls. */
+  shippedModule: boolean;
   gmSession: Session;
   playerSession: Session;
   /** Page connectée en MJ. */
@@ -32,9 +34,10 @@ async function session(
 
 export const test = base.extend<Fixtures>({
   extraModules: [[], { option: true }],
-  gmSession: async ({ browser, baseURL, extraModules }, use) =>
+  shippedModule: [true, { option: true }],
+  gmSession: async ({ browser, baseURL, extraModules, shippedModule }, use) =>
     session(browser, baseURL!, GM, async (opened) => {
-      await setModules(opened.page, extraModules);
+      await setModules(opened.page, extraModules, shippedModule);
       await use(opened);
     }),
   playerSession: async ({ browser, baseURL, gmSession }, use) => {

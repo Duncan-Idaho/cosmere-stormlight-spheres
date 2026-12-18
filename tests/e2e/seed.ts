@@ -14,8 +14,11 @@ import {
 } from './content';
 import { waitForReady } from './foundry';
 
-/** Active notre module, la doublure du Handbook et `extra` ; les autres modules du banc sont inactifs. */
-export async function setModules(page: Page, extra: string[]): Promise<void> {
+/**
+ * Active notre module (sauf `shipped` faux), la doublure du Handbook et `extra` ; les autres modules du banc sont
+ * inactifs.
+ */
+export async function setModules(page: Page, extra: string[], shipped = true): Promise<void> {
   const changed = await page.evaluate(
     async ({ wanted, known, encounters }) => {
       const missing = wanted.filter((id) => !game.modules.get(id));
@@ -27,7 +30,7 @@ export async function setModules(page: Page, extra: string[]): Promise<void> {
       return wanted.includes(encounters) ? 'encounters' : true;
     },
     {
-      wanted: [MODULE_ID, HANDBOOK_ID, ...extra],
+      wanted: [...(shipped ? [MODULE_ID] : []), HANDBOOK_ID, ...extra],
       known: [MODULE_ID, HANDBOOK_ID, ENCOUNTERS_ID, APPROACH_ID],
       encounters: ENCOUNTERS_ID,
     },

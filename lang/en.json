@@ -1,5 +1,13 @@
 {
   "CSPH": {
-    "Title": "Stormlight Spheres"
+    "Title": "Stormlight Spheres",
+    "Breathe": {
+      "Result": "{name} breathes in Stormlight: +{points} investiture ({value}/{max}).",
+      "Drained": "Spheres drained: {marks} mark(s), {broams} broam(s), {chips} chip(s).",
+      "Partial": "Partial recharge: not enough charged spheres to fill the investiture.",
+      "Unknown": "Spheres of unknown size left charged: {names}.",
+      "Full": "Investiture is already full: Breathe Stormlight cancelled.",
+      "Nothing": "No charged sphere to drain: Breathe Stormlight cancelled."
+    }
   }
 }

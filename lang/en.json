@@ -19,6 +19,13 @@
       "Recharged": "Spheres recharged: {names}.",
       "NoTarget": "Highstorm: no player character to recharge.",
       "NothingToRecharge": "Highstorm: no dun sphere to recharge."
+    },
+    "Encounter": {
+      "Title": "Stormlight at the start of the encounter",
+      "Filled": "{name}: investiture filled (+{points}).",
+      "Partial": "{name}: partly filled, +{points} of {missing} (not enough charged spheres).",
+      "Unknown": "({count} pile(s) of unknown size left untouched.)",
+      "Surprised": "Surprised, not filled: {names}."
     }
   }
 }

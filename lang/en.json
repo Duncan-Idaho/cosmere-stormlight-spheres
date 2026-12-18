@@ -29,6 +29,13 @@
       "DischargeTitle": "Make spheres dun",
       "Count": "How many spheres (1 to {max})?",
       "Apply": "Apply"
+    },
+    "Encounter": {
+      "Title": "Stormlight at the start of the encounter",
+      "Filled": "{name}: investiture filled (+{points}).",
+      "Partial": "{name}: partly filled, +{points} of {missing} (not enough charged spheres).",
+      "Unknown": "({count} pile(s) of unknown size left untouched.)",
+      "Surprised": "Surprised, not filled: {names}."
     }
   }
 }

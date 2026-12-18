@@ -29,6 +29,13 @@
       "DischargeTitle": "Rendre des sphères dun",
       "Count": "Combien de sphères (1 à {max}) ?",
       "Apply": "Appliquer"
+    },
+    "Encounter": {
+      "Title": "Stormlight au début de la rencontre",
+      "Filled": "{name} : investiture remplie (+{points}).",
+      "Partial": "{name} : remplie en partie, +{points} sur {missing} (pas assez de sphères chargées).",
+      "Unknown": "({count} pile(s) de taille inconnue laissée(s) intacte(s).)",
+      "Surprised": "Surpris, non remplis : {names}."
     }
   }
 }

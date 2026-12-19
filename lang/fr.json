@@ -1,9 +1,18 @@
 {
   "CSPH": {
     "Title": "Stormlight Spheres",
+    "Setting": {
+      "Rate": {
+        "Name": "Taux de Stormlight",
+        "Hint": "Investiture rendue par chaque sphère drainée. Cinq chips donnent toujours 1 point.",
+        "Proportional": "Proportionnel : un mark rend 1 point, un broam 4",
+        "Flat": "Un point par mark ou broam"
+      }
+    },
     "Breathe": {
       "Result": "{name} inspire la Lumière de la tempête : +{points} d'investiture ({value}/{max}).",
       "Drained": "Sphères drainées : {marks} mark(s), {broams} broam(s), {chips} chip(s).",
+      "Lost": "{lost} point(s) de Lumière perdu(s) : une sphère se vide en entier.",
       "Partial": "Recharge partielle : pas assez de sphères chargées pour remplir l'investiture.",
       "Unknown": "Sphères de taille inconnue laissées chargées : {names}.",
       "Full": "L'investiture est déjà pleine : Breathe Stormlight annulée.",
@@ -35,6 +44,7 @@
       "Title": "Stormlight au début de la rencontre",
       "Filled": "{name} : investiture remplie (+{points}).",
       "Partial": "{name} : remplie en partie, +{points} sur {missing} (pas assez de sphères chargées).",
+      "Lost": "({lost} point(s) de Lumière perdu(s).)",
       "Unknown": "({count} pile(s) de taille inconnue laissée(s) intacte(s).)",
       "Surprised": "Surpris, non remplis : {names}."
     }

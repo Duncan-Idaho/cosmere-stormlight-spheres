@@ -1,5 +1,6 @@
 // Lecture et écriture des sphères d'un acteur : peu d'opérations (une création, une mise à jour,
 // une suppression au plus). L'investiture n'est pas touchée ici.
+import { drainRate } from '../settings';
 import {
   CURRENCY,
   keyOf,
@@ -68,7 +69,7 @@ export async function writeOperations(actor: Actor, ops: Operations): Promise<vo
 /** Passe en dun les sphères qui rendent au plus `missing` points, et regroupe les piles. */
 export async function drainActor(actor: Actor, missing: number): Promise<Drain> {
   const piles = pilesOf(actor);
-  const drain = planDrain(piles, missing);
+  const drain = planDrain(piles, missing, drainRate());
   if (drain.toDun.size) await writeOperations(actor, planWrite(piles, drain.toDun));
   return drain;
 }
@@ -83,6 +84,8 @@ export interface Refill {
   missing: number;
   /** Points rendus. */
   points: number;
+  /** Points de Stormlight perdus. */
+  lost: number;
   /** Investiture après le drainage, et son maximum. */
   value: number;
   max: number;
@@ -110,7 +113,7 @@ export function previewRefill(actor: Actor): {
   const missing = Math.max(0, Math.floor(inv.max.value - inv.value));
   const piles = pilesOf(actor);
   const charged = piles.some((pile) => stateOf(pile.currency) === 'charged' && pile.quantity > 0);
-  return { missing, points: planDrain(piles, missing).points, charged };
+  return { missing, points: planDrain(piles, missing, drainRate()).points, charged };
 }
 
 /** Draine les sphères de l'acteur puis écrit l'investiture rendue. */
@@ -118,17 +121,26 @@ export async function refillActor(actor: Actor): Promise<Refill> {
   const inv = investitureOf(actor);
   const missing = Math.max(0, Math.floor(inv.max.value - inv.value));
   const piles = pilesOf(actor);
-  const plan = planDrain(piles, missing);
+  // Un seul calcul : ce qui est annoncé est ce qui est écrit, même si le réglage change entre-temps.
+  const plan = planDrain(piles, missing, drainRate());
   const counts: Record<Size, number> = { mark: 0, broam: 0, chip: 0 };
   for (const pile of piles) {
     const size = sizeOf(pile.img);
     if (size && plan.toDun.has(pile.id)) counts[size] += plan.toDun.get(pile.id)!;
   }
   const unknown = plan.unknown.map((id) => actor.items.get(id)?.name ?? id);
-  await drainActor(actor, missing);
+  if (plan.toDun.size) await writeOperations(actor, planWrite(piles, plan.toDun));
   const value = Math.min(inv.max.value, inv.value + plan.points);
   if (plan.points) await actor.update({ 'system.resources.inv.value': value } as never);
-  return { missing, points: plan.points, value, max: inv.max.value, counts, unknown };
+  return {
+    missing,
+    points: plan.points,
+    lost: plan.lost,
+    value,
+    max: inv.max.value,
+    counts,
+    unknown,
+  };
 }
 
 /** Highstorm : passe chargées toutes les sphères dun et regroupe ; rend leur nombre. L'investiture ne bouge pas. */

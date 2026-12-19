@@ -1,5 +1,5 @@
 // Début de rencontre (#6) : remplissage des personnages joueurs, avec et sans Advanced Encounters.
-import { ALLY, ENCOUNTERS_ID, HERO, MAX_INVESTITURE } from './content';
+import { ALLY, ENCOUNTERS_ID, HERO, MAX_INVESTITURE, MODULE_ID } from './content';
 import { expect, test } from './fixtures';
 import { clickStartCombat, investiture } from './play';
 import { prepareCombat, resetActors } from './seed';
@@ -95,5 +95,37 @@ for (const withEncounters of [false, true]) {
       ).toBe(0);
       expect(await summaries(gm)).toHaveLength(1);
     });
+  });
+}
+
+for (const [rate, broams, lost] of [
+  ['proportional', 2, true],
+  ['flat', 3, false],
+] as const) {
+  test(`début de rencontre au taux ${rate}`, async ({ gm, player }) => {
+    const hero = await resetActors(gm);
+    await gm.evaluate(
+      async ({ uuid, items, id, rate }) => {
+        await game.settings.set(id, 'rate', rate);
+        await (await fromUuid(uuid)).createEmbeddedDocuments('Item', items);
+      },
+      { uuid: hero.uuid, items: [sphere('broam', 3)], id: MODULE_ID, rate },
+    );
+    await prepareCombat(gm);
+    await clickStartCombat(gm);
+    // 7 manquants : 2 broams (1 point perdu) au proportionnel, les 3 broams (3 points) sinon.
+    await expect.poll(() => investiture(gm, hero.uuid)).toBe(lost ? 7 : 3);
+    await expect.poll(() => summaries(player)).toHaveLength(1);
+    const [text] = await summaries(player);
+    expect(/Stormlight lost|Lumière perdu/.test(text)).toBe(lost);
+    const dun = await gm.evaluate(
+      (name) =>
+        game.actors
+          .getName(name)
+          .items.filter((i: any) => i.type === 'loot' && i.system.price.currency === 'dun')
+          .reduce((sum: number, i: any) => sum + i.system.quantity, 0),
+      HERO,
+    );
+    expect(dun).toBe(broams);
   });
 }

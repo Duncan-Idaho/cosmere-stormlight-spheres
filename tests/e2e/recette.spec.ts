@@ -11,6 +11,7 @@ import {
   FIGHTER,
   FOUR_CHIPS,
   FULL,
+  LOSS,
   ONE_MARK,
   PARTIAL,
   resetScenarios,
@@ -109,7 +110,7 @@ for (const who of ['gm', 'player'] as const) {
       await test.step(WANDERER.name, async () => {
         await powerRefused(page, gm, WANDERER.name);
         await breathe(page, WANDERER.name);
-        const spheres = { 'dun:mark': 4, 'dun:broam': 1, 'spheres:broam': 1 };
+        const spheres = { 'spheres:mark': 3, 'dun:mark': 1, 'dun:broam': 1, 'spheres:broam': 1 };
         await expect.poll(() => read(gm, WANDERER.name)).toEqual({ investiture: 5, spheres });
         await power(page, WANDERER.name);
         await expect.poll(() => read(gm, WANDERER.name)).toEqual({ investiture: 4, spheres });
@@ -136,6 +137,16 @@ for (const who of ['gm', 'player'] as const) {
         breatheRefused(page, gm, FOUR_CHIPS, /not enough charged spheres/i),
       );
       await test.step(FULL.name, () => breatheRefused(page, gm, FULL, /already full/i));
+
+      await test.step(LOSS.name, async () => {
+        await breathe(page, LOSS.name);
+        await expect
+          .poll(() => read(gm, LOSS.name))
+          .toEqual({ investiture: 5, spheres: { 'dun:broam': 1 } });
+        await expect
+          .poll(async () => (await chat(gm)).at(-1))
+          .toMatch(/3 point\(s\) of Stormlight lost/);
+      });
     });
 
     test('au combat', async ({ gm, player }) => {
@@ -162,7 +173,7 @@ for (const who of ['gm', 'player'] as const) {
       );
       await clickStartCombat(gm);
 
-      const spheres = { 'dun:mark': 4, 'dun:broam': 1, 'spheres:broam': 1 };
+      const spheres = { 'spheres:mark': 3, 'dun:mark': 1, 'dun:broam': 1, 'spheres:broam': 1 };
       await expect.poll(() => read(gm, FIGHTER.name)).toEqual({ investiture: 5, spheres });
       // Un seul message, qui nomme le personnage rempli et le surpris ; personne d'autre n'est touché.
       const reports = async () => (await chat(gm)).filter((text) => text.includes(FIGHTER.name));

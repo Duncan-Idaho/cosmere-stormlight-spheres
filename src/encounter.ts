@@ -7,6 +7,8 @@ export interface Line {
   name: string;
   points: number;
   missing: number;
+  /** Points de Stormlight perdus. */
+  lost: number;
   /** Piles chargées dont la taille est inconnue (jamais drainées). */
   unknown: number;
 }
@@ -21,12 +23,13 @@ export function summaryHtml(lines: Line[], surprised: string[], t: Translate): s
     const unknown = line.unknown
       ? ` ${t('CSPH.Encounter.Unknown', { count: String(line.unknown) })}`
       : '';
+    const lost = line.lost ? ` ${t('CSPH.Encounter.Lost', { lost: String(line.lost) })}` : '';
     const text = t(key, {
       name: line.name,
       points: String(line.points),
       missing: String(line.missing),
     });
-    return `<li>${escapeHtml(text)}${escapeHtml(unknown)}</li>`;
+    return `<li>${escapeHtml(text)}${escapeHtml(lost)}${escapeHtml(unknown)}</li>`;
   });
   if (surprised.length) {
     const text = t('CSPH.Encounter.Surprised', { names: surprised.join(', ') });
@@ -64,6 +67,7 @@ export async function fillEncounter(combat: Combat): Promise<void> {
       name: actor.name,
       points: r.points,
       missing: r.missing,
+      lost: r.lost,
       unknown: r.unknown.length,
     });
   }

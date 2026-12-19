@@ -3,7 +3,14 @@
 import type { Page } from '@playwright/test';
 import { ENCOUNTERS_ID } from './content';
 import { expect, test } from './fixtures';
-import { actionsLeft, clickStartCombat, clickUse, openSheet } from './play';
+import {
+  actionsLeft,
+  clickStartCombat,
+  clickUse,
+  openSheet,
+  partyTool,
+  selectTokens,
+} from './play';
 import {
   ADVERSARY,
   ALL_DUN,
@@ -17,6 +24,7 @@ import {
   resetScenarios,
   SCENARIOS,
   SURPRISED,
+  TO_DRAIN,
   WANDERER,
   type Scenario,
 } from './scenarios';
@@ -121,6 +129,7 @@ for (const who of ['gm', 'player'] as const) {
         await expect
           .poll(() => read(gm, PARTIAL.name))
           .toEqual({ investiture: 5, spheres: { 'dun:mark': 2, 'spheres:mark': 2 } });
+        await expect.poll(async () => (await chat(gm)).at(-1)).toContain(PARTIAL.name);
       });
 
       await test.step(ALL_DUN.name, () => breatheRefused(page, gm, ALL_DUN, /no charged sphere/i));
@@ -146,6 +155,32 @@ for (const who of ['gm', 'player'] as const) {
         await expect
           .poll(async () => (await chat(gm)).at(-1))
           .toMatch(/3 point\(s\) of Stormlight lost/);
+      });
+
+      await test.step(TO_DRAIN.name, async () => {
+        await only(page, TO_DRAIN.name);
+        await gm.waitForFunction(() => canvas.ready);
+        await selectTokens(gm, [TO_DRAIN.name]);
+        await partyTool(gm, 'discharge', 'no');
+        expect(await read(gm, TO_DRAIN.name)).toEqual(start(TO_DRAIN));
+        await partyTool(gm, 'discharge', 'yes');
+        const dun = { 'dun:mark': 4, 'dun:broam': 1, 'dun:chip': 7 };
+        await expect.poll(() => read(gm, TO_DRAIN.name)).toEqual({ investiture: 2, spheres: dun });
+        await expect.poll(async () => (await chat(gm)).at(-1)).toContain(TO_DRAIN.name);
+        const count = await messages(gm);
+        await breathe(page, TO_DRAIN.name);
+        await warning(page, /no charged sphere/i);
+        expect(await messages(gm)).toBe(count);
+
+        await partyTool(gm, 'highstorm', 'yes');
+        await expect
+          .poll(() => read(gm, TO_DRAIN.name))
+          .toEqual({
+            investiture: 2,
+            spheres: { 'spheres:mark': 4, 'spheres:broam': 1, 'spheres:chip': 7 },
+          });
+        await breathe(page, TO_DRAIN.name);
+        await expect.poll(async () => (await read(gm, TO_DRAIN.name)).investiture).toBe(5);
       });
     });
 

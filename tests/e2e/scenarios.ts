@@ -88,6 +88,13 @@ export const LOSS = scenario(
   'Breathe Stormlight : 5/5, le broam devient dun et le chat annonce 3 points de Lumière perdus. Le réglage « Taux de Stormlight » (réglages du module) permet de comparer.',
 );
 
+export const TO_DRAIN = scenario(
+  '11 Décharge',
+  2,
+  { 'spheres:mark': 3, 'spheres:broam': 1, 'spheres:chip': 7, 'dun:mark': 1 },
+  "Choisir son jeton, puis l'outil lune des contrôles des jetons (« Décharger les sphères ») : annuler ne change rien ; confirmer rend tout dun, l'investiture reste à 2 et Breathe Stormlight est refusée. Après une highstorm, elle marche : 5/5. Sans jeton choisi, l'outil vide tout le groupe.",
+);
+
 export const SCENARIOS = [
   EMPTY,
   FIGHTER,
@@ -99,6 +106,7 @@ export const SCENARIOS = [
   FOUR_CHIPS,
   FULL,
   LOSS,
+  TO_DRAIN,
 ];
 export const ADVERSARY = 'Adversaire';
 

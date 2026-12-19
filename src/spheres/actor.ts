@@ -5,6 +5,7 @@ import {
   CURRENCY,
   keyOf,
   oppositeOf,
+  planDischarge,
   planDrain,
   planRecharge,
   planWrite,
@@ -14,6 +15,7 @@ import {
   type Operations,
   type Pile,
   type Size,
+  type State,
 } from './core';
 
 /** Objet de monnaie tel que le module le lit (le système n'est pas typé ici). */
@@ -143,19 +145,29 @@ export async function refillActor(actor: Actor): Promise<Refill> {
   };
 }
 
-/** Highstorm : passe chargées toutes les sphères dun et regroupe ; rend leur nombre. L'investiture ne bouge pas. */
-export async function rechargeActor(actor: Actor): Promise<number> {
+const sumOf = (moves: ReadonlyMap<string, number>) =>
+  [...moves.values()].reduce((sum, count) => sum + count, 0);
+
+/** Fait passer à l'état `to` les sphères de `plan` et regroupe ; rend leur nombre. L'investiture ne bouge pas. */
+async function moveAll(actor: Actor, plan: typeof planRecharge, to: State): Promise<number> {
   const piles = pilesOf(actor);
-  const moves = planRecharge(piles);
+  const moves = plan(piles);
   if (!moves.size) return 0;
-  await writeOperations(actor, planWrite(piles, moves, 'charged'));
-  return [...moves.values()].reduce((sum, count) => sum + count, 0);
+  await writeOperations(actor, planWrite(piles, moves, to));
+  return sumOf(moves);
 }
 
+/** Highstorm : passe chargées toutes les sphères dun. */
+export const rechargeActor = (actor: Actor) => moveAll(actor, planRecharge, 'charged');
+
+/** Décharge : passe dun toutes les sphères chargées. */
+export const dischargeActor = (actor: Actor) => moveAll(actor, planDischarge, 'dun');
+
 /** Nombre de sphères dun de l'acteur. */
-export function dunCount(actor: Actor): number {
-  return [...planRecharge(pilesOf(actor)).values()].reduce((sum, count) => sum + count, 0);
-}
+export const dunCount = (actor: Actor) => sumOf(planRecharge(pilesOf(actor)));
+
+/** Nombre de sphères chargées de l'acteur. */
+export const chargedCount = (actor: Actor) => sumOf(planDischarge(pilesOf(actor)));
 
 /**
  * Fiche d'équipement : fait passer `count` sphères de la pile `id` à l'état opposé (la pile entière

@@ -4,6 +4,7 @@ import {
   isTarget,
   oppositeOf,
   keyOf,
+  planDischarge,
   planDrain,
   planRecharge,
   planWrite,
@@ -320,6 +321,33 @@ describe('planWrite : dans les deux sens', () => {
     expect(after).toHaveLength(3);
     const none = [pile('mark', 2)];
     expect(planRecharge(none).size).toBe(0);
+  });
+});
+
+describe('planDischarge', () => {
+  it('vide toutes les tailles, inconnue comprise, et regroupe', () => {
+    const coin = { ...pile('mark', 2), img: 'icons/svg/coins.svg', key: 'coin' };
+    const piles = [
+      pile('mark', 2),
+      pile('broam', 1),
+      pile('chip', 7),
+      pile('mark', 3, 'dun'),
+      coin,
+    ];
+    const after = applyOperations(piles, planWrite(piles, planDischarge(piles), 'dun'));
+    expect(count(after, 'spheres')).toBe(0);
+    expect(count(after, 'dun')).toBe(15);
+    expect(after).toHaveLength(4);
+  });
+
+  it('puis highstorm : même valeur totale ; rien à vider : rien à écrire', () => {
+    const piles = [pile('mark', 2), pile('broam', 1, 'dun'), pile('chip', 7)];
+    const empty = applyOperations(piles, planWrite(piles, planDischarge(piles), 'dun'));
+    expect(value(empty)).toBe(value(piles));
+    const full = applyOperations(empty, planWrite(empty, planRecharge(empty), 'charged'));
+    expect(value(full)).toBe(value(piles));
+    expect(count(full, 'dun')).toBe(0);
+    expect(planDischarge([pile('mark', 2, 'dun')]).size).toBe(0);
   });
 });
 

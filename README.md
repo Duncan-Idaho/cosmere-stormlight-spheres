@@ -23,6 +23,9 @@ Then enable the module in your world, along with the Stormlight Handbook module.
 - **Starting an encounter** does the same for every player character in it, except surprised ones, at no action cost.
 - **Highstorm:** a GM button (cloud icon, in the token controls) infuses the spheres of the party, or of the selected
   tokens.
+- **Discharge:** its mirror (moon icon, in the token controls) makes the charged spheres of the same characters dun,
+  after a confirmation: for the Weeping, a long stay in Shadesmar or any long time without a highstorm. Nothing runs
+  out on its own.
 - **Equipment:** the state of each pile is visible; all or part of a pile can be switched, and identical piles merge.
 
 Only player characters are tracked: adversaries keep their free refill. There is no setting to loosen the tracking: if

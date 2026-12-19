@@ -23,10 +23,14 @@ joueurs. Le suivi du travail est dans les issues GitHub.
 - **Début de rencontre** : l'investiture des personnages est remplie en drainant leurs sphères, sans coût d'action. Un
   personnage surpris n'est ni rempli ni drainé. Un personnage ajouté en cours de rencontre : rien d'automatique.
 - **Highstorm** : un bouton du MJ recharge les sphères du groupe ou des jetons choisis.
+- **Décharge** (2026-12-19, #21) : un bouton du MJ, miroir de la highstorm (mêmes cibles), vide toutes les sphères
+  chargées, de toute taille, pour le Weeping, Shadesmar ou une longue période sans highstorm. Rien ne se décharge tout
+  seul ; l'investiture ne bouge pas.
+  - Repères : une sphère garde sa lumière environ 5 jours ; le Weeping et le Midpeace durent chacun environ 20 jours.
 - **Équipement** : état visible, bascule de tout ou partie d'une pile, regroupement des piles identiques.
 - **Personnages joueurs seulement** : les adversaires gardent la recharge gratuite.
 - **Handbook Stormlight requis** : il fournit la monnaie `dun` et l'action *Breathe Stormlight*.
-- **Plus tard** : décharge avec le temps ; fabriaux et Shardplate.
+- **Plus tard** : décharge automatique selon le calendrier, partielle ou selon la taille ; gemmes parfaites ; fabriaux et Shardplate.
 
 Choix de conception, à revoir si l'essai en jeu les contredit :
 

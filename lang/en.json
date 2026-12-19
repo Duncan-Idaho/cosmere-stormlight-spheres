@@ -23,12 +23,23 @@
       "Tool": "Highstorm: recharge spheres",
       "Title": "Highstorm",
       "Confirm": "Recharge the dun spheres of these characters? Investiture does not change.",
-      "Dun": "{count} dun",
-      "Recharge": "Recharge",
+      "Count": "{count} dun",
+      "Apply": "Recharge",
       "Cancel": "Cancel",
-      "Recharged": "Spheres recharged: {names}.",
+      "Done": "Spheres recharged: {names}.",
       "NoTarget": "Highstorm: no player character to recharge.",
-      "NothingToRecharge": "Highstorm: no dun sphere to recharge."
+      "Nothing": "Highstorm: no dun sphere to recharge."
+    },
+    "Discharge": {
+      "Tool": "Discharge spheres",
+      "Title": "Spheres discharged",
+      "Confirm": "Make the charged spheres of these characters dun? Investiture does not change.",
+      "Count": "{count} charged",
+      "Apply": "Discharge",
+      "Cancel": "Cancel",
+      "Done": "Spheres now dun: {names}.",
+      "NoTarget": "Discharge: no player character targeted.",
+      "Nothing": "Discharge: no charged sphere to drain."
     },
     "Sheet": {
       "Charged": "Charged",

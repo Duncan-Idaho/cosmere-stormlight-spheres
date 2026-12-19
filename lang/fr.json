@@ -23,12 +23,23 @@
       "Tool": "Hautetempête : recharger les sphères",
       "Title": "Hautetempête",
       "Confirm": "Recharger les sphères dun de ces personnages ? L'investiture ne change pas.",
-      "Dun": "{count} dun",
-      "Recharge": "Recharger",
+      "Count": "{count} dun",
+      "Apply": "Recharger",
       "Cancel": "Annuler",
-      "Recharged": "Sphères rechargées : {names}.",
+      "Done": "Sphères rechargées : {names}.",
       "NoTarget": "Hautetempête : aucun personnage joueur à recharger.",
-      "NothingToRecharge": "Hautetempête : aucune sphère dun à recharger."
+      "Nothing": "Hautetempête : aucune sphère dun à recharger."
+    },
+    "Discharge": {
+      "Tool": "Décharger les sphères",
+      "Title": "Sphères déchargées",
+      "Confirm": "Rendre dun les sphères chargées de ces personnages ? L'investiture ne change pas.",
+      "Count": "{count} chargée(s)",
+      "Apply": "Décharger",
+      "Cancel": "Annuler",
+      "Done": "Sphères devenues dun : {names}.",
+      "NoTarget": "Décharge : aucun personnage joueur visé.",
+      "Nothing": "Décharge : aucune sphère chargée à vider."
     },
     "Sheet": {
       "Charged": "Chargée",

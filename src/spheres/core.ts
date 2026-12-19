@@ -127,14 +127,20 @@ export function planDrain(piles: readonly Pile[], missing: number, rate: Rate): 
   return { points, lost, toDun, unknown };
 }
 
-/** Highstorm : toutes les sphères dun, entières, à passer chargées (`planWrite(piles, moves, 'charged')`). */
-export function planRecharge(piles: readonly Pile[]): Map<string, number> {
+/** Toutes les sphères de l'état `from`, entières, de toute taille. */
+function planAll(piles: readonly Pile[], from: State): Map<string, number> {
   const moves = new Map<string, number>();
   for (const pile of piles) {
-    if (stateOf(pile.currency) === 'dun' && pile.quantity > 0) moves.set(pile.id, pile.quantity);
+    if (stateOf(pile.currency) === from && pile.quantity > 0) moves.set(pile.id, pile.quantity);
   }
   return moves;
 }
+
+/** Highstorm : toutes les sphères dun à passer chargées (`planWrite(piles, moves, 'charged')`). */
+export const planRecharge = (piles: readonly Pile[]) => planAll(piles, 'dun');
+
+/** Décharge : toutes les sphères chargées à passer dun (`planWrite(piles, moves, 'dun')`). */
+export const planDischarge = (piles: readonly Pile[]) => planAll(piles, 'charged');
 
 /** Retire récursivement les objets vides : des `flags` vides ou absents sont égaux. */
 function pruned(value: unknown): unknown {

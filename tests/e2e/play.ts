@@ -78,3 +78,26 @@ export async function readItems(page: Page, uuid: string): Promise<{ client: any
     };
   }, uuid);
 }
+
+/** Choisit les jetons de ces personnages, et eux seuls. */
+export const selectTokens = (page: Page, names: string[]): Promise<void> =>
+  page.evaluate((names) => {
+    canvas.tokens.releaseAll();
+    for (const token of canvas.tokens.placeables) {
+      if (names.includes(token.actor.name)) token.control({ releaseOthers: false });
+    }
+  }, names);
+
+/** Clique un outil du MJ (highstorm ou décharge) puis répond à son dialogue. */
+export async function partyTool(
+  page: Page,
+  action: 'highstorm' | 'discharge',
+  answer: 'yes' | 'no',
+): Promise<void> {
+  const name = action === 'highstorm' ? 'csphHighstorm' : 'csphDischarge';
+  await clearNotifications(page);
+  await page.locator(`[data-tool="${name}"]`).click();
+  const dialog = page.locator('dialog').filter({ has: page.locator(`.csph-${action}`) });
+  await dialog.locator(`button[data-action="${answer}"]`).click();
+  await expect(dialog).toHaveCount(0);
+}

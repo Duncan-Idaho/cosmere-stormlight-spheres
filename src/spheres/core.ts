@@ -9,6 +9,15 @@ export const CURRENCY: Record<State, string> = { charged: 'spheres', dun: 'dun' 
 /** Chips pour un point d'investiture (règle maison, voir CLAUDE.md). */
 export const CHIPS_PER_POINT = 5;
 
+/**
+ * Taux de drainage (réglage du monde) : « proportionnel » suit le poids des gemmes (un broam rend 4
+ * points) ; `flat` rend 1 point par mark ou broam (v0.1.0).
+ */
+export type Rate = 'proportional' | 'flat';
+
+/** Points d'un broam au taux proportionnel. */
+export const BROAM_POINTS = 4;
+
 /** Une pile de sphères, vue par les calculs. `key` résume tout sauf la quantité et l'état. */
 export interface Pile {
   id: string;
@@ -40,14 +49,41 @@ export interface Operations {
 export interface Drain {
   /** Points d'investiture rendus. */
   points: number;
+  /** Points de Stormlight perdus : une sphère se vide en entier. */
+  lost: number;
   /** Sphères à passer en dun, par pile. */
   toDun: Map<string, number>;
   /** Piles chargées dont la taille est inconnue : jamais drainées. */
   unknown: string[];
 }
 
-/** Marks, puis broams, puis chips par lots de 5 ; jamais plus que `missing` points. */
-export function planDrain(piles: readonly Pile[], missing: number): Drain {
+const total = (piles: readonly Pile[]) =>
+  piles.reduce((sum, pile) => sum + Math.floor(pile.quantity), 0);
+
+/**
+ * Nombre de broams au taux proportionnel : le plus de points sans dépasser `missing`, puis la plus
+ * petite perte, puis le plus de broams. `small` : points que rendent marks et lots de chips.
+ */
+function broamCount(broams: number, small: number, missing: number): number {
+  let best = { count: 0, points: Math.min(small, missing), lost: 0 };
+  for (let count = 1; count <= Math.min(broams, Math.ceil(missing / BROAM_POINTS)); count++) {
+    const worth = count * BROAM_POINTS;
+    const sum = worth + Math.min(small, Math.max(0, missing - worth));
+    const points = Math.min(sum, missing);
+    const lost = sum - points;
+    if (points > best.points || (points === best.points && lost <= best.lost)) {
+      best = { count, points, lost };
+    }
+  }
+  return best.count;
+}
+
+/**
+ * Sphères à drainer pour `missing` points, jamais plus de points rendus. Taux `flat` : marks, puis
+ * broams, puis chips par lots de 5. Taux proportionnel : broams choisis par `broamCount`, le reste en
+ * marks puis en lots de chips.
+ */
+export function planDrain(piles: readonly Pile[], missing: number, rate: Rate): Drain {
   const toDun = new Map<string, number>();
   const unknown: string[] = [];
   const bySize: Record<Size, Pile[]> = { mark: [], broam: [], chip: [] };
@@ -59,33 +95,36 @@ export function planDrain(piles: readonly Pile[], missing: number): Drain {
   }
   let left = Math.max(0, Math.floor(missing));
   let points = 0;
-  const take = (pile: Pile, count: number) => {
-    toDun.set(pile.id, (toDun.get(pile.id) ?? 0) + count);
-  };
-  for (const size of ['mark', 'broam'] as const) {
-    for (const pile of bySize[size]) {
-      const count = Math.min(Math.floor(pile.quantity), left);
+  let lost = 0;
+  /** Prend jusqu'à `wanted` sphères dans ces piles ; rend le nombre pris. */
+  const take = (from: readonly Pile[], wanted: number) => {
+    let rest = wanted;
+    for (const pile of from) {
+      const count = Math.min(Math.floor(pile.quantity), rest);
       if (count <= 0) continue;
-      take(pile, count);
-      left -= count;
-      points += count;
+      toDun.set(pile.id, count);
+      rest -= count;
     }
+    return wanted - rest;
+  };
+  const gain = (worth: number) => {
+    const given = Math.min(worth, left);
+    left -= given;
+    points += given;
+    lost += worth - given;
+  };
+  const chipLots = Math.floor(total(bySize.chip) / CHIPS_PER_POINT);
+  if (rate === 'proportional') {
+    const small = total(bySize.mark) + chipLots;
+    const broams = broamCount(total(bySize.broam), small, left);
+    gain(take(bySize.broam, broams) * BROAM_POINTS);
   }
-  const lots = Math.min(
-    left,
-    Math.floor(
-      bySize.chip.reduce((sum, pile) => sum + Math.floor(pile.quantity), 0) / CHIPS_PER_POINT,
-    ),
-  );
-  points += lots;
-  let chips = lots * CHIPS_PER_POINT;
-  for (const pile of bySize.chip) {
-    if (chips <= 0) break;
-    const count = Math.min(Math.floor(pile.quantity), chips);
-    take(pile, count);
-    chips -= count;
-  }
-  return { points, toDun, unknown };
+  gain(take(bySize.mark, left));
+  if (rate === 'flat') gain(take(bySize.broam, left));
+  const lots = Math.min(left, chipLots);
+  take(bySize.chip, lots * CHIPS_PER_POINT);
+  gain(lots);
+  return { points, lost, toDun, unknown };
 }
 
 /** Highstorm : toutes les sphères dun, entières, à passer chargées (`planWrite(piles, moves, 'charged')`). */

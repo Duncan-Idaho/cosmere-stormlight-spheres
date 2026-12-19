@@ -58,9 +58,9 @@ for (const withEncounters of [false, true]) {
         await expect.poll(async () => (await spheres(page)).value).toBe(TOTAL);
         await prepareCombat(gm);
 
-        // Début de rencontre : 2 marks, 1 broam et 1 lot de 5 chips remplissent 4 points sur 7.
+        // Début de rencontre : 1 broam (4), 2 marks et 1 lot de 5 chips remplissent les 7 points.
         await clickStartCombat(gm);
-        await expect.poll(() => investiture(gm, hero.uuid)).toBe(4);
+        await expect.poll(() => investiture(gm, hero.uuid)).toBe(7);
         await expect
           .poll(async () => (await spheres(gm)).result)
           .toEqual({ 'dun:mark': 2, 'dun:broam': 1, 'dun:chip': 5, 'spheres:chip': 2 });
@@ -84,9 +84,14 @@ for (const withEncounters of [false, true]) {
           .poll(async () => (await spheres(gm)).result)
           .toEqual({ 'spheres:mark': 2, 'spheres:broam': 1, 'spheres:chip': 7 });
         expect((await spheres(gm)).value).toBe(TOTAL);
-        expect(await investiture(gm, hero.uuid)).toBe(4);
+        expect(await investiture(gm, hero.uuid)).toBe(7);
 
-        // Breathe Stormlight en rencontre : 2 marks et 1 broam rendent les 3 points manquants.
+        // Breathe Stormlight en rencontre : 1 broam et 2 marks rendent les 6 points manquants.
+        await gm.evaluate(
+          async (uuid) => (await fromUuid(uuid)).update({ 'system.resources.inv.value': 1 }),
+          hero.uuid,
+        );
+        await expect.poll(() => investiture(page, hero.uuid)).toBe(1);
         await clickUse(page, hero.breathe);
         await expect.poll(() => investiture(gm, hero.uuid)).toBe(7);
         await expect
@@ -203,10 +208,10 @@ test.describe('avec Advanced Encounters, sphères chargées en rencontre', () =>
       await expect.poll(() => investiture(gm, hero.uuid)).toBe(7);
       await expect.poll(() => cards(gm, hero.breathe)).toBe(1);
       await expect.poll(() => actionsLeft(gm)).toBe(1);
-      // 3 marks puis 4 broams : 7 points, tout est drainé.
+      // 1 broam et 3 marks : 7 points sans perte.
       await expect
         .poll(async () => (await spheres(gm)).result)
-        .toEqual({ 'dun:mark': 3, 'dun:broam': 4 });
+        .toEqual({ 'dun:mark': 3, 'dun:broam': 1, 'spheres:broam': 3 });
       expect((await spheres(gm)).value).toBe(total);
     });
   }

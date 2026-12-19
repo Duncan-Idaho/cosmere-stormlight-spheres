@@ -52,7 +52,8 @@ for (const who of ['gm', 'player'] as const) {
     );
     await expect.poll(async () => (await totals(page, hero.uuid)).piles).toBe(5);
 
-    expect(await drain(page, hero.uuid, 4)).toBe(4);
+    // Au taux proportionnel : 1 broam (4 points), 2 marks et 1 lot de 5 chips.
+    expect(await drain(page, hero.uuid, 7)).toBe(7);
     const { result } = await totals(gm, hero.uuid);
     expect(result).toEqual({
       'dun:mark': 3,

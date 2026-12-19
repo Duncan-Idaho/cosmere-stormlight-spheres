@@ -1,9 +1,18 @@
 {
   "CSPH": {
     "Title": "Stormlight Spheres",
+    "Setting": {
+      "Rate": {
+        "Name": "Stormlight rate",
+        "Hint": "Investiture restored by each drained sphere. Five chips always give 1 point.",
+        "Proportional": "Proportional: a mark gives 1 point, a broam 4",
+        "Flat": "One point per mark or broam"
+      }
+    },
     "Breathe": {
       "Result": "{name} breathes in Stormlight: +{points} investiture ({value}/{max}).",
       "Drained": "Spheres drained: {marks} mark(s), {broams} broam(s), {chips} chip(s).",
+      "Lost": "{lost} point(s) of Stormlight lost: a sphere is drained whole.",
       "Partial": "Partial recharge: not enough charged spheres to fill the investiture.",
       "Unknown": "Spheres of unknown size left charged: {names}.",
       "Full": "Investiture is already full: Breathe Stormlight cancelled.",
@@ -35,6 +44,7 @@
       "Title": "Stormlight at the start of the encounter",
       "Filled": "{name}: investiture filled (+{points}).",
       "Partial": "{name}: partly filled, +{points} of {missing} (not enough charged spheres).",
+      "Lost": "({lost} point(s) of Stormlight lost.)",
       "Unknown": "({count} pile(s) of unknown size left untouched.)",
       "Surprised": "Surprised, not filled: {names}."
     }

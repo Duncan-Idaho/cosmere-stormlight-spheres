@@ -9,6 +9,7 @@ import {
   planWrite,
   sizeOf,
   type Pile,
+  type Rate,
 } from '../src/spheres/core';
 
 let counter = 0;
@@ -37,8 +38,8 @@ const count = (piles: Pile[], currency: string, size?: string) =>
     .filter((p) => p.currency === currency && (!size || sizeOf(p.img) === size))
     .reduce((sum, p) => sum + p.quantity, 0);
 
-function run(piles: Pile[], missing: number) {
-  const drain = planDrain(piles, missing);
+function run(piles: Pile[], missing: number, rate: Rate = 'flat') {
+  const drain = planDrain(piles, missing, rate);
   const after = applyOperations(piles, planWrite(piles, drain.toDun));
   return { drain, after };
 }
@@ -100,8 +101,8 @@ describe('planDrain', () => {
   });
 
   it('manque nul ou négatif : rien', () => {
-    expect(planDrain([pile('mark', 2)], 0).points).toBe(0);
-    expect(planDrain([pile('mark', 2)], -3).points).toBe(0);
+    expect(planDrain([pile('mark', 2)], 0, 'flat').points).toBe(0);
+    expect(planDrain([pile('mark', 2)], -3, 'proportional').points).toBe(0);
   });
 
   it('la valeur totale ne change jamais (nombreux cas)', () => {
@@ -118,7 +119,7 @@ describe('planDrain', () => {
         }),
       );
       const missing = rand(12);
-      const { drain, after } = run(piles, missing);
+      const { drain, after } = run(piles, missing, i % 2 ? 'flat' : 'proportional');
       expect(value(after)).toBe(value(piles));
       expect(drain.points).toBeLessThanOrEqual(missing);
       expect(after.every((p) => p.quantity > 0 || p.quantity === 0)).toBe(true);
@@ -128,6 +129,108 @@ describe('planDrain', () => {
       expect(again.create).toEqual([]);
       expect(again.remove).toEqual([]);
     }
+  });
+});
+
+describe('planDrain : taux proportionnel (un broam rend 4 points)', () => {
+  const drained = (piles: Pile[], missing: number) => {
+    const { drain, after } = run(piles, missing, 'proportional');
+    expect(value(after)).toBe(value(piles));
+    return {
+      points: drain.points,
+      lost: drain.lost,
+      mark: count(after, 'dun', 'mark'),
+      broam: count(after, 'dun', 'broam'),
+      chip: count(after, 'dun', 'chip'),
+    };
+  };
+  const none = { mark: 0, broam: 0, chip: 0 };
+
+  it('manque 4, 1 broam et 4 marks : seul le broam', () => {
+    expect(drained([pile('mark', 4), pile('broam', 1)], 4)).toEqual({
+      ...none,
+      points: 4,
+      lost: 0,
+      broam: 1,
+    });
+  });
+
+  it('manque 3, 1 broam et 3 marks : les 3 marks, rien de perdu', () => {
+    expect(drained([pile('broam', 1), pile('mark', 3)], 3)).toEqual({
+      ...none,
+      points: 3,
+      lost: 0,
+      mark: 3,
+    });
+  });
+
+  it('manque 1, 1 broam seul : 3 points perdus', () => {
+    expect(drained([pile('broam', 1)], 1)).toEqual({ ...none, points: 1, lost: 3, broam: 1 });
+  });
+
+  it('manque 3, 1 broam et 2 marks : le broam, 1 point perdu', () => {
+    expect(drained([pile('broam', 1), pile('mark', 2)], 3)).toEqual({
+      ...none,
+      points: 3,
+      lost: 1,
+      broam: 1,
+    });
+  });
+
+  it('les chips partent par lots de 5, après les marks', () => {
+    expect(drained([pile('chip', 12), pile('mark', 1)], 2)).toEqual({
+      ...none,
+      points: 2,
+      lost: 0,
+      mark: 1,
+      chip: 5,
+    });
+    expect(drained([pile('chip', 4)], 2)).toEqual({ ...none, points: 0, lost: 0 });
+    expect(drained([pile('chip', 4), pile('broam', 1)], 1)).toEqual({
+      ...none,
+      points: 1,
+      lost: 3,
+      broam: 1,
+    });
+  });
+
+  it('la couleur ne change rien', () => {
+    for (const gem of ['diamond', 'ruby', 'emerald']) {
+      expect(drained([pile('broam', 1, 'spheres', { gem })], 4).points).toBe(4);
+      expect(drained([pile('mark', 1, 'spheres', { gem })], 4).points).toBe(1);
+    }
+  });
+
+  it('une taille inconnue n’est jamais drainée', () => {
+    const odd: Pile = { id: 'odd', img: 'a.svg', quantity: 2, currency: 'spheres', key: 'odd' };
+    const drain = planDrain([odd], 4, 'proportional');
+    expect(drain).toMatchObject({ points: 0, lost: 0, unknown: ['odd'] });
+    expect(drain.toDun.size).toBe(0);
+  });
+
+  it('optimal face à toutes les combinaisons (petits stocks)', () => {
+    for (let b = 0; b <= 3; b++)
+      for (let m = 0; m <= 5; m++)
+        for (let c = 0; c <= 12; c += 4)
+          for (let n = 0; n <= 12; n++) {
+            // points, -perte, broams, marks
+            let best = [0, 0, 0, 0];
+            for (let k = 0; k <= b; k++)
+              for (let j = 0; j <= m; j++)
+                for (let l = 0; l <= Math.floor(c / 5); l++) {
+                  const total = 4 * k + j + l;
+                  const got = [Math.min(n, total), Math.min(n, total) - total, k, j];
+                  const i = got.findIndex((v, index) => v !== best[index]);
+                  if (i >= 0 && got[i]! > best[i]!) best = got;
+                }
+            const r = drained([pile('broam', b), pile('mark', m), pile('chip', c)], n);
+            // `0 -` évite de comparer -0 à 0.
+            expect([r.points, 0 - r.lost, r.broam, r.mark], `${b}/${m}/${c}/${n}`).toEqual(best);
+          }
+  });
+
+  it('au taux « un point », jamais de perte', () => {
+    expect(planDrain([pile('broam', 1)], 3, 'flat')).toMatchObject({ points: 1, lost: 0 });
   });
 });
 

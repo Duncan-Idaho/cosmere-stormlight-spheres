@@ -41,6 +41,10 @@ const totals = (page: Page, uuid: string) =>
     return result;
   }, uuid);
 
+/** Le MJ choisit le taux. */
+const setRate = (gm: Page, rate: 'flat' | 'proportional') =>
+  gm.evaluate(async ({ id, rate }) => game.settings.set(id, 'rate', rate), { id: MODULE_ID, rate });
+
 /** Texte des messages de chat du module (sans carte d'action). */
 const reports = (page: Page): Promise<string[]> =>
   page.evaluate(() =>
@@ -55,7 +59,10 @@ for (const withEncounters of [false, true]) {
 
     for (const who of ['gm', 'player'] as const) {
       test.describe(who === 'gm' ? 'en MJ' : 'en joueur', () => {
-        test('1/5 avec 2 marks, 1 broam, 7 chips : 5/5', async ({ gm, player }) => {
+        test('1/5 avec 2 marks, 1 broam, 7 chips : le broam seul rend 4 points', async ({
+          gm,
+          player,
+        }) => {
           const page = who === 'gm' ? gm : player;
           const hero = await setup(gm, 1, [
             sphere('mark', 2),
@@ -67,12 +74,61 @@ for (const withEncounters of [false, true]) {
           await expect.poll(() => investiture(gm, hero.uuid)).toBe(5);
           await expect
             .poll(() => totals(gm, hero.uuid))
-            .toEqual({ 'dun:mark': 2, 'dun:broam': 1, 'dun:chip': 5, 'spheres:chip': 2 });
+            .toEqual({ 'spheres:mark': 2, 'dun:broam': 1, 'spheres:chip': 7 });
           await expect.poll(() => cards(gm, hero.breathe)).toBe(1);
           await expect.poll(async () => (await reports(gm)).length).toBe(1);
           const [text] = await reports(gm);
           expect(text).toContain('+4');
-          expect(text).not.toMatch(/partial|partielle/i);
+          expect(text).not.toMatch(/partial|partielle|lost|perdu/i);
+        });
+
+        test('1 point manquant, 1 broam : 3 points perdus, annoncés', async ({ gm, player }) => {
+          const page = who === 'gm' ? gm : player;
+          const hero = await setup(gm, 4, [sphere('broam', 1, 'spheres', 'ruby')]);
+          await expect.poll(async () => (await totals(page, hero.uuid))['spheres:broam']).toBe(1);
+          await clickUse(page, hero.breathe);
+          await expect.poll(() => investiture(gm, hero.uuid)).toBe(5);
+          await expect.poll(() => totals(gm, hero.uuid)).toEqual({ 'dun:broam': 1 });
+          await expect.poll(async () => (await reports(gm)).length).toBe(1);
+          expect((await reports(gm))[0]).toMatch(
+            /3 point\(s\) (of Stormlight lost|de Lumière perdu)/,
+          );
+        });
+
+        test('réglage « un point », puis retour : suivi au drainage suivant', async ({
+          gm,
+          player,
+        }) => {
+          const page = who === 'gm' ? gm : player;
+          const hero = await setup(gm, 1, [
+            sphere('mark', 2),
+            sphere('broam', 1),
+            sphere('chip', 7),
+          ]);
+          await setRate(gm, 'flat');
+          await expect.poll(async () => (await totals(page, hero.uuid))['spheres:mark']).toBe(2);
+          await clickUse(page, hero.breathe);
+          await expect.poll(() => investiture(gm, hero.uuid)).toBe(5);
+          await expect
+            .poll(() => totals(gm, hero.uuid))
+            .toEqual({ 'dun:mark': 2, 'dun:broam': 1, 'dun:chip': 5, 'spheres:chip': 2 });
+
+          // Retour au proportionnel, sans rechargement.
+          await setRate(gm, 'proportional');
+          await gm.evaluate(
+            async ({ uuid, items }) => {
+              const actor = await fromUuid(uuid);
+              await actor.createEmbeddedDocuments('Item', items);
+              await actor.update({ 'system.resources.inv.value': 1 });
+            },
+            { uuid: hero.uuid, items: [sphere('broam', 1, 'spheres', 'ruby')] },
+          );
+          await expect.poll(async () => (await totals(page, hero.uuid))['spheres:broam']).toBe(1);
+          await expect.poll(() => investiture(page, hero.uuid)).toBe(1);
+          await clickUse(page, hero.breathe);
+          await expect.poll(() => investiture(gm, hero.uuid)).toBe(5);
+          await expect.poll(async () => (await totals(gm, hero.uuid))['dun:broam']).toBe(2);
+          expect((await totals(gm, hero.uuid))['spheres:chip']).toBe(2);
         });
 
         test('1 seul mark : 2/5, recharge partielle ; taille inconnue signalée', async ({

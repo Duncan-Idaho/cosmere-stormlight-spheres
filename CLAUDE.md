@@ -10,9 +10,16 @@ joueurs. Le suivi du travail est dans les issues GitHub.
 - **Toujours le suivi précis**, sans réglage de mode : qui n'en veut pas n'active pas le module.
 - **Breathe Stormlight** draine les sphères chargées du personnage et rend l'investiture correspondante ; recharge
   partielle s'il n'y en a pas assez ; résultat annoncé dans le chat.
-- **Taux** : 1 mark ou 1 broam = 1 point d'investiture, quelle que soit la gemme. **5 chips = 1 point** : règle maison,
-  tirée du taux du registre (un mark vaut 5 chips).
-- **Ordre de drainage** : marks, puis broams, puis chips par lots de 5.
+- **Taux** (2026-12-19, #20) : réglage du monde `rate` choisi par le MJ, lu à chaque drainage, quelle que soit la
+  gemme. `proportional` (défaut) : mark 1 point, broam 4 ; `flat` (v0.1.0) : mark ou broam 1 point. **5 chips =
+  1 point** aux deux taux.
+  - Sources : la règle du Handbook est 1 point par mark ou broam drainé et ne cite pas les chips ; le taux proportionnel
+    et les chips sont des règles maison. Les gemmes pèsent 0,1 / 0,5 / 2 carats (chip, mark, broam), dans les mêmes
+    rapports que leurs valeurs ; que la contenance suive le poids est une déduction, non confirmée par l'auteur. La
+    couleur ne change pas la contenance.
+- **Ordre de drainage** : une sphère se vide en entier. `flat` : marks, puis broams, puis chips par lots de 5.
+  `proportional` : le plus de points rendus sans dépasser le manque, puis la plus petite perte, puis les broams avant les
+  marks et les marks avant les chips ; la perte est annoncée dans le chat.
 - **Début de rencontre** : l'investiture des personnages est remplie en drainant leurs sphères, sans coût d'action. Un
   personnage surpris n'est ni rempli ni drainé. Un personnage ajouté en cours de rencontre : rien d'automatique.
 - **Highstorm** : un bouton du MJ recharge les sphères du groupe ou des jetons choisis.

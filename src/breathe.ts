@@ -29,6 +29,7 @@ async function onUse(item: UsedItem, options: UseOptions): Promise<void> {
       t('Breathe.Drained', { marks: r.counts.mark, broams: r.counts.broam, chips: r.counts.chip }),
     )}</p>`,
   ];
+  if (r.lost) lines.push(`<p>${escapeHtml(t('Breathe.Lost', { lost: r.lost }))}</p>`);
   if (r.points < r.missing) lines.push(`<p>${escapeHtml(t('Breathe.Partial'))}</p>`);
   if (r.unknown.length) {
     lines.push(`<p>${escapeHtml(t('Breathe.Unknown', { names: r.unknown.join(', ') }))}</p>`);

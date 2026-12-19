@@ -1,7 +1,7 @@
 // Personnages de la recette en jeu (`npm run recette`), joués d'abord par `recette.spec.ts` : mêmes données des deux
 // côtés. Tous Radiants, avec l'action Breathe Stormlight et un pouvoir fictif qui coûte 1 point d'investiture.
 import type { Page } from '@playwright/test';
-import { BREATHE, PLAYER } from './content';
+import { BREATHE, MODULE_ID, PLAYER } from './content';
 
 export const MAX = 5;
 /** Coût du pouvoir fictif, en points d'investiture. */
@@ -35,13 +35,13 @@ export const FIGHTER = scenario(
   '2 Au combat',
   0,
   { 'spheres:mark': 4, 'spheres:broam': 2 },
-  "À mettre dans une rencontre. Au lancement : 5/5, 4 marks et 1 broam deviennent dun, aucune action dépensée. Le pouvoir marche ensuite et coûte 1 point d'investiture.",
+  "À mettre dans une rencontre. Au lancement : 5/5, 1 broam (4 points) et 1 mark deviennent dun, aucune action dépensée. Le pouvoir marche ensuite et coûte 1 point d'investiture.",
 );
 export const WANDERER = scenario(
   '3 Hors combat',
   0,
   { 'spheres:mark': 4, 'spheres:broam': 2 },
-  'À laisser hors de la rencontre. Le pouvoir est refusé ; après Breathe Stormlight : 5/5, 4 marks et 1 broam dun, et le pouvoir marche.',
+  'À laisser hors de la rencontre. Le pouvoir est refusé ; après Breathe Stormlight : 5/5, 1 broam et 1 mark dun, et le pouvoir marche.',
 );
 export const PARTIAL = scenario(
   '4 Entamé',
@@ -81,6 +81,13 @@ export const FULL = scenario(
   "Breathe Stormlight : refusée, l'investiture est déjà pleine ; rien n'est drainé.",
 );
 
+export const LOSS = scenario(
+  '10 Perte',
+  4,
+  { 'spheres:broam': 1 },
+  'Breathe Stormlight : 5/5, le broam devient dun et le chat annonce 3 points de Lumière perdus. Le réglage « Taux de Stormlight » (réglages du module) permet de comparer.',
+);
+
 export const SCENARIOS = [
   EMPTY,
   FIGHTER,
@@ -91,6 +98,7 @@ export const SCENARIOS = [
   ONE_MARK,
   FOUR_CHIPS,
   FULL,
+  LOSS,
 ];
 export const ADVERSARY = 'Adversaire';
 
@@ -131,6 +139,7 @@ const data = {
   adversary: ADVERSARY,
   player: PLAYER,
   max: MAX,
+  module: MODULE_ID,
   items: [RADIANT, BREATHE, POWER],
   images: 'systems/cosmere-rpg/assets/icons/stormlight/items/spheres',
 };
@@ -141,6 +150,9 @@ const data = {
  */
 async function reset(d: typeof data): Promise<void> {
   for (const combat of [...game.combats]) await combat.delete();
+  if (game.settings.settings.has(`${d.module}.rate`)) {
+    await game.settings.set(d.module, 'rate', 'proportional');
+  }
   const scene = game.scenes.active;
   await scene.deleteEmbeddedDocuments(
     'Token',
@@ -205,6 +217,9 @@ export async function addGuide(page: Page): Promise<void> {
   const rows = SCENARIOS.map((s) => `<li><strong>${s.name}</strong> : ${s.guide}</li>`).join('');
   await page.evaluate(
     async ({ content, command }) => {
+      // Un monde déjà ouvert : le journal et la macro d'avant sont remplacés.
+      await game.journal.getName('Scénarios de recette')?.delete();
+      await game.macros.getName('Remettre les scénarios à zéro')?.delete();
       const journal = await JournalEntry.create({
         name: 'Scénarios de recette',
         ownership: { default: CONST.DOCUMENT_OWNERSHIP_LEVELS.OBSERVER },

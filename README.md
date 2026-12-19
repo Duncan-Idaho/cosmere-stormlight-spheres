@@ -18,8 +18,8 @@ Then enable the module in your world, along with the Stormlight Handbook module.
 
 ## What it does
 
-- **Breathe Stormlight** drains the character's infused spheres and restores as much Investiture. If there are not
-  enough spheres, the refill is partial. The result is announced in the chat.
+- **Breathe Stormlight** drains the character's infused spheres and restores Investiture. If there are not enough
+  spheres, the refill is partial. The result is announced in the chat, with any Stormlight lost.
 - **Starting an encounter** does the same for every player character in it, except surprised ones, at no action cost.
 - **Highstorm:** a GM button (cloud icon, in the token controls) infuses the spheres of the party, or of the selected
   tokens.
@@ -28,7 +28,21 @@ Then enable the module in your world, along with the Stormlight Handbook module.
 Only player characters are tracked: adversaries keep their free refill. There is no setting to loosen the tracking: if
 you do not want it, do not enable the module.
 
-House rule: five chips give one point of Investiture, like one mark or one broam.
+## Stormlight rate
+
+A world setting, chosen by the GM and applied from the next drain:
+
+| Choice                      | 5 chips | Mark    | Broam    |
+| --------------------------- | ------- | ------- | -------- |
+| **Proportional** (default)  | 1 point | 1 point | 4 points |
+| One point per mark or broam | 1 point | 1 point | 1 point  |
+
+The proportional rate and the chip rate are house rules: the Handbook gives 1 point per drained mark or broam and does
+not mention chips. The colour of the gem changes nothing.
+
+A sphere is drained whole. At the proportional rate, the module restores as many points as possible, then wastes as
+little Stormlight as possible, then spends broams before marks and marks before chips. At the other rate, it drains
+marks, then broams, then chips.
 
 ## About this module
 

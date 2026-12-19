@@ -74,8 +74,11 @@ export interface Hero {
 /** Refait les acteurs du banc : deux personnages du joueur, un adversaire ; investiture du premier vide. */
 export async function resetActors(page: Page): Promise<Hero> {
   return page.evaluate(
-    async ({ hero, ally, foe, player, breathe, max }) => {
+    async ({ hero, ally, foe, player, breathe, max, module }) => {
       for (const combat of [...game.combats]) await combat.delete();
+      if (game.settings.settings.has(`${module}.rate`)) {
+        await game.settings.set(module, 'rate', 'proportional');
+      }
       const scene = game.scenes.active;
       const tokens = scene.tokens.map((token: any) => token.id);
       await scene.deleteEmbeddedDocuments('Token', tokens);
@@ -102,6 +105,7 @@ export async function resetActors(page: Page): Promise<Hero> {
       player: PLAYER,
       breathe: BREATHE,
       max: MAX_INVESTITURE,
+      module: MODULE_ID,
     },
   );
 }

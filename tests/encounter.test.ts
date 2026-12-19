@@ -12,8 +12,8 @@ describe('récapitulatif de début de rencontre', () => {
   it('distingue rempli, partiel, taille inconnue et surpris', () => {
     const html = summaryHtml(
       [
-        { name: 'A', points: 3, missing: 3, unknown: 0 },
-        { name: 'B', points: 1, missing: 4, unknown: 2 },
+        { name: 'A', points: 3, missing: 3, lost: 1, unknown: 0 },
+        { name: 'B', points: 1, missing: 4, lost: 0, unknown: 2 },
       ],
       ['C'],
       t,
@@ -21,6 +21,7 @@ describe('récapitulatif de début de rencontre', () => {
     expect(html).toContain('CSPH.Encounter.Filled');
     expect(html).toContain('CSPH.Encounter.Partial');
     expect(html).toContain('CSPH.Encounter.Unknown');
+    expect(html.match(/CSPH\.Encounter\.Lost/g)).toHaveLength(1);
     expect(html).toContain('CSPH.Encounter.Surprised');
     expect(html.match(/<li>/g)).toHaveLength(3);
   });

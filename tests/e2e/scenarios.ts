@@ -13,6 +13,7 @@ export interface Scenario {
   /** « état:taille » → quantité. */
   spheres: Record<string, number>;
   surprised?: boolean;
+  empowered?: boolean;
   /** Ce qu'il faut essayer, et ce qui doit se passer : écrit dans le journal du monde. */
   guide: string;
 }
@@ -23,7 +24,8 @@ const scenario = (
   spheres: Record<string, number>,
   guide: string,
   surprised = false,
-): Scenario => ({ name, investiture, spheres, guide, surprised });
+  empowered = false,
+): Scenario => ({ name, investiture, spheres, guide, surprised, empowered });
 
 export const EMPTY = scenario(
   '1 Sans sphère',
@@ -95,6 +97,15 @@ export const TO_DRAIN = scenario(
   "Choisir son jeton, puis l'outil lune des contrôles des jetons (« Décharger les sphères ») : annuler ne change rien ; confirmer rend tout dun, l'investiture reste à 2 et Breathe Stormlight est refusée. Après une highstorm, elle marche : 5/5. Sans jeton choisi, l'outil vide tout le groupe.",
 );
 
+export const EMPOWERED = scenario(
+  '12 Empowered',
+  1,
+  { 'spheres:mark': 3 },
+  "À mettre dans la même rencontre que le 2 : aucune sphère ne devient dun et le message le cite. Sans Advanced Encounters, l'investiture reste à 1 (rien ne la recharge) ; avec sa version qui recharge les Empowered, 5/5. Breathe Stormlight draine comme d'habitude.",
+  false,
+  true,
+);
+
 export const SCENARIOS = [
   EMPTY,
   FIGHTER,
@@ -107,6 +118,7 @@ export const SCENARIOS = [
   FULL,
   LOSS,
   TO_DRAIN,
+  EMPOWERED,
 ];
 export const ADVERSARY = 'Adversaire';
 
@@ -196,6 +208,7 @@ async function reset(d: typeof data): Promise<void> {
     });
     await actor.createEmbeddedDocuments('Item', [...d.items, ...spheres]);
     if (s.surprised) await actor.toggleStatusEffect('surprised', { active: true });
+    if (s.empowered) await actor.toggleStatusEffect('empowered', { active: true });
     actors.push(actor);
   }
   actors.push(

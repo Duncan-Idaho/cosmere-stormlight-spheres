@@ -25,6 +25,11 @@ describe('récapitulatif de début de rencontre', () => {
     expect(html).toContain('CSPH.Encounter.Surprised');
     expect(html.match(/<li>/g)).toHaveLength(3);
   });
+  it('cite les Empowered à part, même seuls', () => {
+    const html = summaryHtml([], [], t, ['E'])!;
+    expect(html).toContain('CSPH.Encounter.Empowered');
+    expect(html.match(/<li>/g)).toHaveLength(1);
+  });
   it('échappe le HTML', () => {
     expect(escapeHtml('<b>"x"&')).toBe('&#60;b&#62;&#34;x&#34;&#38;');
   });

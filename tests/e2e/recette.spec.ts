@@ -24,6 +24,7 @@ import {
   resetScenarios,
   SCENARIOS,
   SURPRISED,
+  EMPOWERED,
   TO_DRAIN,
   WANDERER,
   type Scenario,
@@ -204,7 +205,7 @@ for (const who of ['gm', 'player'] as const) {
               })),
           );
         },
-        [FIGHTER.name, SURPRISED.name, ADVERSARY],
+        [FIGHTER.name, SURPRISED.name, EMPOWERED.name, ADVERSARY],
       );
       await clickStartCombat(gm);
 
@@ -214,6 +215,7 @@ for (const who of ['gm', 'player'] as const) {
       const reports = async () => (await chat(gm)).filter((text) => text.includes(FIGHTER.name));
       await expect.poll(async () => (await reports()).length).toBe(1);
       expect((await reports())[0]).toContain(SURPRISED.name);
+      expect((await reports())[0]).toContain(EMPOWERED.name);
       for (const s of SCENARIOS.filter((s) => s !== FIGHTER)) {
         expect(await read(gm, s.name), s.name).toEqual(start(s));
       }

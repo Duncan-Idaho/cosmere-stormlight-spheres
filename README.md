@@ -21,6 +21,8 @@ Then enable the module in your world, along with the Stormlight Handbook module.
 - **Breathe Stormlight** drains the character's infused spheres and restores Investiture. If there are not enough
   spheres, the refill is partial. The result is announced in the chat, with any Stormlight lost.
 - **Starting an encounter** does the same for every player character in it, except surprised ones, at no action cost.
+  An Empowered character is not drained either: their Investiture is refilled without spending spheres, by Cosmere
+  Advanced Encounters when it is active. The chat message names them.
 - **Highstorm:** a GM button (cloud icon, in the token controls) infuses the spheres of the party, or of the selected
   tokens.
 - **Discharge:** its mirror (moon icon, in the token controls) makes the charged spheres of the same characters dun,

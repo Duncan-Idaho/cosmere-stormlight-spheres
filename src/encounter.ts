@@ -16,8 +16,13 @@ export interface Line {
 type Translate = (key: string, data?: Record<string, string>) => string;
 
 /** Le message récapitulatif ; `null` s'il n'y a rien à dire. */
-export function summaryHtml(lines: Line[], surprised: string[], t: Translate): string | null {
-  if (!lines.length && !surprised.length) return null;
+export function summaryHtml(
+  lines: Line[],
+  surprised: string[],
+  t: Translate,
+  empowered: string[] = [],
+): string | null {
+  if (!lines.length && !surprised.length && !empowered.length) return null;
   const items = lines.map((line) => {
     const key = line.points >= line.missing ? 'CSPH.Encounter.Filled' : 'CSPH.Encounter.Partial';
     const unknown = line.unknown
@@ -35,6 +40,10 @@ export function summaryHtml(lines: Line[], surprised: string[], t: Translate): s
     const text = t('CSPH.Encounter.Surprised', { names: surprised.join(', ') });
     items.push(`<li>${escapeHtml(text)}</li>`);
   }
+  if (empowered.length) {
+    const text = t('CSPH.Encounter.Empowered', { names: empowered.join(', ') });
+    items.push(`<li>${escapeHtml(text)}</li>`);
+  }
   return `<p><strong>${escapeHtml(t('CSPH.Encounter.Title'))}</strong></p><ul>${items.join('')}</ul>`;
 }
 
@@ -50,6 +59,7 @@ type Hero = Actor & {
 export async function fillEncounter(combat: Combat): Promise<void> {
   const lines: Line[] = [];
   const surprised: string[] = [];
+  const empowered: string[] = [];
   const seen = new Set<string>();
   for (const combatant of combat.combatants) {
     const actor = combatant.actor as Hero | null;
@@ -59,6 +69,11 @@ export async function fillEncounter(combat: Combat): Promise<void> {
     seen.add(id);
     if (actor.statuses.has('surprised')) {
       surprised.push(actor.name);
+      continue;
+    }
+    // Empowered : l'investiture remonte sans sphère (Advanced Encounters) ; ce module ne draine pas.
+    if (actor.statuses.has('empowered')) {
+      empowered.push(actor.name);
       continue;
     }
     if (!previewRefill(actor).missing) continue;
@@ -71,8 +86,11 @@ export async function fillEncounter(combat: Combat): Promise<void> {
       unknown: r.unknown.length,
     });
   }
-  const content = summaryHtml(lines, surprised, (key, data) =>
-    data ? game.i18n!.format(key, data) : game.i18n!.localize(key),
+  const content = summaryHtml(
+    lines,
+    surprised,
+    (key, data) => (data ? game.i18n!.format(key, data) : game.i18n!.localize(key)),
+    empowered,
   );
   if (content)
     await ChatMessage.create({ content, speaker: { alias: game.i18n!.localize('CSPH.Title') } });

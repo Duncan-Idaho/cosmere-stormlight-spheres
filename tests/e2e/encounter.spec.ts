@@ -95,6 +95,36 @@ for (const withEncounters of [false, true]) {
       ).toBe(0);
       expect(await summaries(gm)).toHaveLength(1);
     });
+
+    test("un Empowered n'est pas drainé, un autre est rempli", async ({ gm }) => {
+      const hero = await resetActors(gm);
+      await gm.evaluate(
+        async ({ uuid, items, ally }) => {
+          await (await fromUuid(uuid)).createEmbeddedDocuments('Item', items);
+          const other = game.actors.getName(ally);
+          await other.createEmbeddedDocuments('Item', [items[0]]);
+          await other.toggleStatusEffect('empowered', { active: true });
+        },
+        { uuid: hero.uuid, items: [sphere('mark', 3)], ally: ALLY },
+      );
+      await prepareCombat(gm);
+      await clickStartCombat(gm);
+      await expect.poll(() => investiture(gm, hero.uuid)).toBe(3);
+      await expect.poll(() => summaries(gm)).toHaveLength(1);
+      const state = await gm.evaluate((ally) => {
+        const other = game.actors.getName(ally);
+        return {
+          inv: other.system.resources.inv.value,
+          spheres: other.items
+            .filter((i: any) => i.type === 'loot')
+            .map((i: any) => `${i.system.price.currency}:${i.system.quantity}`),
+        };
+      }, ALLY);
+      // Ce module n'écrit rien pour lui : la recharge est à Advanced Encounters.
+      expect(state.spheres).toEqual(['spheres:3']);
+      if (!withEncounters) expect(state.inv).toBe(0);
+      expect((await summaries(gm))[0]).toContain(ALLY);
+    });
   });
 }
 

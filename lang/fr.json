@@ -57,7 +57,8 @@
       "Partial": "{name} : remplie en partie, +{points} sur {missing} (pas assez de sphères chargées).",
       "Lost": "({lost} point(s) de Lumière perdu(s).)",
       "Unknown": "({count} pile(s) de taille inconnue laissée(s) intacte(s).)",
-      "Surprised": "Surpris, non remplis : {names}."
+      "Surprised": "Surpris, non remplis : {names}.",
+      "Empowered": "Empowered : rempli sans sphère : {names}."
     }
   }
 }

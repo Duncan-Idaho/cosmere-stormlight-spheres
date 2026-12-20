@@ -57,7 +57,8 @@
       "Partial": "{name}: partly filled, +{points} of {missing} (not enough charged spheres).",
       "Lost": "({lost} point(s) of Stormlight lost.)",
       "Unknown": "({count} pile(s) of unknown size left untouched.)",
-      "Surprised": "Surprised, not filled: {names}."
+      "Surprised": "Surprised, not filled: {names}.",
+      "Empowered": "Empowered: filled without spheres: {names}."
     }
   }
 }

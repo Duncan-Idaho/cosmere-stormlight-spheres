@@ -22,6 +22,9 @@ joueurs. Le suivi du travail est dans les issues GitHub.
   marks et les marks avant les chips ; la perte est annoncée dans le chat.
 - **Début de rencontre** : l'investiture des personnages est remplie en drainant leurs sphères, sans coût d'action. Un
   personnage surpris n'est ni rempli ni drainé. Un personnage ajouté en cours de rencontre : rien d'automatique.
+  Un personnage **Empowered** (état `empowered`) n'est pas drainé non plus (2026-12-20, #24) : son investiture remonte sans
+  sphère, par Advanced Encounters (`cosmere-advanced-encounters#63`) ; ce module ne l'écrit pas et le cite à part dans le
+  message. *Breathe Stormlight* ne change pas.
 - **Highstorm** : un bouton du MJ recharge les sphères du groupe ou des jetons choisis.
 - **Décharge** (2026-12-19, #21) : un bouton du MJ, miroir de la highstorm (mêmes cibles), vide toutes les sphères
   chargées, de toute taille, pour le Weeping, Shadesmar ou une longue période sans highstorm. Rien ne se décharge tout

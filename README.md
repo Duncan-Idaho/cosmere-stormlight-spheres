@@ -40,8 +40,11 @@ you do not want it, do not enable the module.
 - **Start of combat: Stormlight is lost, then refilled** (off by default). On: at the start of an encounter every
   player character's Investiture first drops to 0, then is refilled by draining spheres: to the maximum, or to 1 if
   surprised. Off: the rule above. An Empowered character is never reset nor drained.
-- **Investiture lost outside combat** (never by default; short rest, long rest or both). At the chosen rest, player
-  characters' Investiture drops to 0; spheres do not change. Empowered does not protect: the GM removes that state.
+- **Investiture lost outside combat** (every rest by default; or never, or on a long rest only). At the chosen rest,
+  player characters' Investiture drops to 0; spheres do not change.
+- **Empowered state lost at rest** (every rest by default; same three choices, independent of the one above). At the
+  chosen rest, player characters lose the Empowered state (an effect set on the character; one carried by an item stays),
+  with a chat message. A long rest does everything a short rest does.
 
 ## Stormlight rate
 

@@ -5,8 +5,10 @@ import type { Rate } from './spheres/core';
 const RATE = 'rate';
 const RESET = 'resetAtStart';
 const LOSS = 'restLoss';
+const EMPOWERED = 'restEmpowered';
 
-export type RestLoss = 'never' | 'short' | 'long' | 'both';
+/** Quand un repos agit : jamais, au repos long seulement, ou à chaque repos (court ou long). */
+export type RestLoss = 'never' | 'long' | 'rest';
 
 interface Settings {
   register(module: string, key: string, data: object): void;
@@ -43,21 +45,36 @@ export function registerSettings(): void {
     type: String,
     choices: {
       never: 'CSPH.Setting.Loss.Never',
-      short: 'CSPH.Setting.Loss.Short',
       long: 'CSPH.Setting.Loss.Long',
-      both: 'CSPH.Setting.Loss.Both',
+      rest: 'CSPH.Setting.Loss.Rest',
     },
-    default: 'never',
+    default: 'rest',
+  });
+  settings().register(MODULE_ID, EMPOWERED, {
+    name: 'CSPH.Setting.Empowered.Name',
+    hint: 'CSPH.Setting.Empowered.Hint',
+    scope: 'world',
+    config: true,
+    type: String,
+    choices: {
+      never: 'CSPH.Setting.Loss.Never',
+      long: 'CSPH.Setting.Loss.Long',
+      rest: 'CSPH.Setting.Loss.Rest',
+    },
+    default: 'rest',
   });
 }
 
 /** Début de combat : l'investiture tombe à 0 avant d'être rechargée. */
 export const resetAtStart = (): boolean => settings().get(MODULE_ID, RESET) === true;
 
-export const restLoss = (): RestLoss => {
-  const value = settings().get(MODULE_ID, LOSS);
-  return value === 'short' || value === 'long' || value === 'both' ? value : 'never';
-};
+/** Anciennes valeurs de `restLoss` : `short` et `both` valent `rest` (le repos long fait aussi ce que fait le court). */
+const restChoice = (value: unknown): RestLoss =>
+  value === 'never' || value === 'long' ? value : 'rest';
+
+export const restLoss = (): RestLoss => restChoice(settings().get(MODULE_ID, LOSS));
+
+export const restEmpowered = (): RestLoss => restChoice(settings().get(MODULE_ID, EMPOWERED));
 
 export const drainRate = (): Rate =>
   settings().get(MODULE_ID, RATE) === 'flat' ? 'flat' : 'proportional';

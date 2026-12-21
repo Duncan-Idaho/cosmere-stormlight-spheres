@@ -37,13 +37,18 @@ for (const [value, short, long] of cases) {
   });
 }
 
-test('réglage neuf : « rest » pour les deux ; les deux sont indépendants', async ({ gm }) => {
+test('défaut : « rest » pour les deux ; les deux sont indépendants', async ({ gm }) => {
   const hero = await resetActors(gm);
-  expect(await gm.evaluate((id) => game.settings.get(id, 'restLoss'), MODULE_ID)).toBe('rest');
-  expect(await gm.evaluate((id) => game.settings.get(id, 'restEmpowered'), MODULE_ID)).toBe('rest');
+  expect(
+    await gm.evaluate((id) => game.settings.settings.get(`${id}.restLoss`).default, MODULE_ID),
+  ).toBe('rest');
+  expect(
+    await gm.evaluate((id) => game.settings.settings.get(`${id}.restEmpowered`).default, MODULE_ID),
+  ).toBe('rest');
   const out = await gm.evaluate(
     async ({ uuid, id }) => {
       await game.settings.set(id, 'restLoss', 'never');
+      await game.settings.set(id, 'restEmpowered', 'rest');
       const actor = await fromUuid(uuid);
       await actor.update({ 'system.resources.inv.value': 4 });
       await actor.toggleStatusEffect('empowered', { active: true });

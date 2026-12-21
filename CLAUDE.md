@@ -26,11 +26,13 @@ joueurs. Le suivi du travail est dans les issues GitHub.
   sphère, par Advanced Encounters (`cosmere-advanced-encounters#63`) ; ce module ne l'écrit pas et le cite à part dans le
   message. *Breathe Stormlight* ne change pas.
 - **Surpris au début de rencontre** (2026-12-21, #29) : règle du livre, il commence à **1** : monté à 1 en drainant s'il
-  est dessous (taux réglé, perte annoncée), jamais baissé ; sans sphère, il reste où il est. Deux réglages du monde,
-  désactivés par défaut : `resetAtStart` (l'investiture tombe à 0 puis se recharge en drainant, au maximum, ou à 1 si
-  surpris) et `restLoss` (`never`/`short`/`long`/`both`, hook `cosmere-rpg.rest`, investiture à 0 au repos, sphères
-  inchangées). Empowered : jamais remis à 0 ni drainé, et ne protège pas au repos. Le lore (la Stormlight s'enfuit) est
-  la raison de ces options ; hors du livre.
+  est dessous (taux réglé, perte annoncée), jamais baissé ; sans sphère, il reste où il est. Trois réglages du monde,
+  `resetAtStart` (désactivé par défaut) (l'investiture tombe à 0 puis se recharge en drainant, au maximum, ou à 1 si
+  surpris) et deux au repos (hook `cosmere-rpg.rest`, sphères inchangées), chacun `never` / `long` (repos long seulement) /
+  `rest` (court ou long), défaut `rest` (2026-12-21, #31) : `restLoss` (investiture à 0) et `restEmpowered` (l'effet
+  `empowered` posé sur l'acteur est retiré, un effet d'objet reste, message dans le chat). Mot de l'humain : le repos long fait
+  tout ce que fait le court ; anciennes valeurs de `restLoss` : `short`/`both` valent `rest`, `long` reste `long`. Empowered :
+  jamais remis à 0 ni drainé au début de rencontre. Le lore (la Stormlight s'enfuit) est la raison de ces options ; hors du livre.
 - **Highstorm** : un bouton du MJ recharge les sphères du groupe ou des jetons choisis.
 - **Décharge** (2026-12-19, #21) : un bouton du MJ, miroir de la highstorm (mêmes cibles), vide toutes les sphères
   chargées, de toute taille, pour le Weeping, Shadesmar ou une longue période sans highstorm. Rien ne se décharge tout
@@ -55,7 +57,10 @@ Choix de conception, à revoir si l'essai en jeu les contredit :
 | Foundry VTT | 13.351 (travail) ; 14.371 surveillée | code non public : pas de lien |
 | Système `cosmere-rpg` | 3.1.2 (minimum déclaré 3.0.0) | `the-metalworks/cosmere-rpg`, tag `release-3.1.2` |
 | `cosmere-rpg-stormlight-handbook` | 3.0.1 (minimum déclaré 3.0.0) | module payant : pas de lien |
-| `cosmere-advanced-encounters` (facultatif) | 1.3.1.5 | `Duncan-Idaho/cosmere-advanced-encounters`, tag `release-1.3.1.5` |
+| `cosmere-advanced-encounters` (facultatif) | 1.3.1.15 | `Duncan-Idaho/cosmere-advanced-encounters`, tag `release-1.3.1.15` |
+
+Le banc vise la **dernière release** de chaque module de Duncan-Idaho dont ce module dépend (ici Advanced Encounters).
+Quand l'un d'eux publie, une issue de ce dépôt aligne le banc, le rejoue et publie si le code a dû changer.
 
 Lire le code d'une dépendance à son tag (clone en lecture seule hors du dépôt), jamais sa branche principale. Ces
 versions sont tenues à jour par des issues de ce dépôt quand elles changent.

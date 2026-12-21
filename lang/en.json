@@ -12,13 +12,16 @@
         "Name": "Start of combat: Stormlight is lost, then refilled",
         "Hint": "Off: a character who is not surprised starts full, a surprised one raised to 1 if lower (never lowered). On: every character's investiture first drops to 0, then is refilled by draining spheres, to the maximum, or to 1 if surprised."
       },
+      "Empowered": {
+        "Name": "Empowered state lost at rest",
+        "Hint": "At the chosen rest, player characters lose the Empowered state (an effect set on the character; one carried by an item stays)."
+      },
       "Loss": {
         "Name": "Investiture lost outside combat",
-        "Hint": "At the chosen rest, player characters' investiture drops to 0 (spheres do not change). Empowered does not protect.",
+        "Hint": "At the chosen rest, player characters' investiture drops to 0 (spheres do not change).",
         "Never": "Never",
-        "Short": "On a short rest",
-        "Long": "On a long rest",
-        "Both": "On both"
+        "Long": "On a long rest only",
+        "Rest": "On every rest (short or long)"
       }
     },
     "Breathe": {
@@ -62,6 +65,9 @@
       "DischargeTitle": "Make spheres dun",
       "Count": "How many spheres (1 to {max})?",
       "Apply": "Apply"
+    },
+    "Rest": {
+      "EmpoweredRemoved": "{name} is no longer Empowered: the rest ended it."
     },
     "Encounter": {
       "Title": "Stormlight at the start of the encounter",

@@ -53,9 +53,9 @@ describe('investiture de départ', () => {
 describe('perte au repos', () => {
   it('suit le réglage', () => {
     expect(losesAt('short', 'never')).toBe(false);
-    expect(losesAt('short', 'short')).toBe(true);
-    expect(losesAt('long', 'short')).toBe(false);
+    expect(losesAt('long', 'never')).toBe(false);
+    expect(losesAt('short', 'long')).toBe(false);
     expect(losesAt('long', 'long')).toBe(true);
-    expect(losesAt('short', 'both') && losesAt('long', 'both')).toBe(true);
+    expect(losesAt('short', 'rest') && losesAt('long', 'rest')).toBe(true);
   });
 });

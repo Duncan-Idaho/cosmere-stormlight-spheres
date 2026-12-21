@@ -123,6 +123,12 @@ for (const withEncounters of [false, true]) {
       // Ce module n'écrit rien pour lui : la recharge est à Advanced Encounters.
       expect(state.spheres).toEqual(['spheres:3']);
       if (!withEncounters) expect(state.inv).toBe(0);
+      else {
+        // Advanced Encounters (1.3.1.11 et après) remplit l'investiture d'un Empowered sans sphère.
+        await expect
+          .poll(() => gm.evaluate((n) => game.actors.getName(n).system.resources.inv.value, ALLY))
+          .toBe(MAX_INVESTITURE);
+      }
       expect((await summaries(gm))[0]).toContain(ALLY);
     });
   });

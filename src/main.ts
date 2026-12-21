@@ -4,6 +4,7 @@ import { registerEncounterStart } from './encounter';
 import { DISCHARGE, discharge } from './discharge';
 import { HIGHSTORM, highstorm } from './highstorm';
 import { addTool } from './party';
+import { registerRest } from './rest';
 import { registerSettings } from './settings';
 import { registerSheet } from './sheet';
 import {
@@ -33,6 +34,7 @@ Hooks.once('init', () => {
     };
   registerSettings();
   registerEncounterStart();
+  registerRest();
 });
 
 Hooks.on('getSceneControlButtons', (controls: unknown) => {

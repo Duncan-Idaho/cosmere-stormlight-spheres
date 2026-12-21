@@ -216,7 +216,11 @@ for (const who of ['gm', 'player'] as const) {
       await expect.poll(async () => (await reports()).length).toBe(1);
       expect((await reports())[0]).toContain(SURPRISED.name);
       expect((await reports())[0]).toContain(EMPOWERED.name);
-      for (const s of SCENARIOS.filter((s) => s !== FIGHTER)) {
+      // Surpris à 0 : 1 point, un mark drainé.
+      await expect
+        .poll(() => read(gm, SURPRISED.name))
+        .toEqual({ investiture: 1, spheres: { 'spheres:mark': 4, 'dun:mark': 1 } });
+      for (const s of SCENARIOS.filter((s) => s !== FIGHTER && s !== SURPRISED)) {
         expect(await read(gm, s.name), s.name).toEqual(start(s));
       }
 

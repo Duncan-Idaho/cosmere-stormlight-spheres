@@ -7,6 +7,18 @@
         "Hint": "Investiture rendue par chaque sphère drainée. Cinq chips donnent toujours 1 point.",
         "Proportional": "Proportionnel : un mark rend 1 point, un broam 4",
         "Flat": "Un point par mark ou broam"
+      },
+      "Reset": {
+        "Name": "Début de combat : la Stormlight se perd puis se recharge",
+        "Hint": "Désactivé : un personnage non surpris commence plein, un surpris est monté à 1 s'il est dessous (jamais baissé). Activé : l'investiture de chaque personnage tombe d'abord à 0, puis se recharge en drainant ses sphères, au maximum, ou à 1 s'il est surpris."
+      },
+      "Loss": {
+        "Name": "Perte de l'investiture hors combat",
+        "Hint": "Au repos choisi, l'investiture des personnages joueurs retombe à 0 (les sphères ne changent pas). Empowered ne protège pas.",
+        "Never": "Jamais",
+        "Short": "Au repos court",
+        "Long": "Au repos long",
+        "Both": "Aux deux repos"
       }
     },
     "Breathe": {
@@ -57,8 +69,10 @@
       "Partial": "{name} : remplie en partie, +{points} sur {missing} (pas assez de sphères chargées).",
       "Lost": "({lost} point(s) de Lumière perdu(s).)",
       "Unknown": "({count} pile(s) de taille inconnue laissée(s) intacte(s).)",
-      "Surprised": "Surpris, non remplis : {names}.",
-      "Empowered": "Empowered : rempli sans sphère : {names}."
+      "Surprised": "Surpris, déjà à 1 ou plus (inchangé) : {names}.",
+      "Empowered": "Empowered : rempli sans sphère : {names}.",
+      "FilledSurprised": "{name} : surpris, de {from} à 1 (+{points}).",
+      "PartialSurprised": "{name} : surpris, part de {from} ; pas assez de sphères chargées pour atteindre 1 (+{points})."
     }
   }
 }

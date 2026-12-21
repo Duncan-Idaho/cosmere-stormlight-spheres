@@ -21,10 +21,16 @@ joueurs. Le suivi du travail est dans les issues GitHub.
   `proportional` : le plus de points rendus sans dépasser le manque, puis la plus petite perte, puis les broams avant les
   marks et les marks avant les chips ; la perte est annoncée dans le chat.
 - **Début de rencontre** : l'investiture des personnages est remplie en drainant leurs sphères, sans coût d'action. Un
-  personnage surpris n'est ni rempli ni drainé. Un personnage ajouté en cours de rencontre : rien d'automatique.
+  personnage surpris suit la règle ci-dessous. Un personnage ajouté en cours de rencontre : rien d'automatique.
   Un personnage **Empowered** (état `empowered`) n'est pas drainé non plus (2026-12-20, #24) : son investiture remonte sans
   sphère, par Advanced Encounters (`cosmere-advanced-encounters#63`) ; ce module ne l'écrit pas et le cite à part dans le
   message. *Breathe Stormlight* ne change pas.
+- **Surpris au début de rencontre** (2026-12-21, #29) : règle du livre, il commence à **1** : monté à 1 en drainant s'il
+  est dessous (taux réglé, perte annoncée), jamais baissé ; sans sphère, il reste où il est. Deux réglages du monde,
+  désactivés par défaut : `resetAtStart` (l'investiture tombe à 0 puis se recharge en drainant, au maximum, ou à 1 si
+  surpris) et `restLoss` (`never`/`short`/`long`/`both`, hook `cosmere-rpg.rest`, investiture à 0 au repos, sphères
+  inchangées). Empowered : jamais remis à 0 ni drainé, et ne protège pas au repos. Le lore (la Stormlight s'enfuit) est
+  la raison de ces options ; hors du livre.
 - **Highstorm** : un bouton du MJ recharge les sphères du groupe ou des jetons choisis.
 - **Décharge** (2026-12-19, #21) : un bouton du MJ, miroir de la highstorm (mêmes cibles), vide toutes les sphères
   chargées, de toute taille, pour le Weeping, Shadesmar ou une longue période sans highstorm. Rien ne se décharge tout

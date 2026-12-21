@@ -1,7 +1,24 @@
 // Début de rencontre : l'investiture des personnages joueurs est remplie en drainant leurs sphères.
 import { MODULE_ID } from './constants';
-import { previewRefill, refillActor } from './spheres/actor';
+import { investitureOf, refillActor } from './spheres/actor';
+import { resetAtStart } from './settings';
 import { escapeHtml } from './text';
+
+/**
+ * Investiture de départ d'un personnage (ni Empowered, ni exclu) : d'où l'on part (`from`) et jusqu'où
+ * l'on remplit (`goal`). Règle du livre : plein, ou 1 s'il est surpris sans jamais baisser ; avec
+ * l'option, on part de 0.
+ */
+export function startPlan(
+  value: number,
+  max: number,
+  surprised: boolean,
+  reset: boolean,
+): { from: number; goal: number } {
+  const from = reset ? 0 : value;
+  const goal = surprised ? Math.min(1, max) : max;
+  return { from, goal: Math.max(goal, from) };
+}
 
 export interface Line {
   name: string;
@@ -11,6 +28,8 @@ export interface Line {
   lost: number;
   /** Piles chargées dont la taille est inconnue (jamais drainées). */
   unknown: number;
+  /** Investiture de départ d'un personnage surpris. */
+  surprisedFrom?: number;
 }
 
 type Translate = (key: string, data?: Record<string, string>) => string;
@@ -29,7 +48,8 @@ export function summaryHtml(
       ? ` ${t('CSPH.Encounter.Unknown', { count: String(line.unknown) })}`
       : '';
     const lost = line.lost ? ` ${t('CSPH.Encounter.Lost', { lost: String(line.lost) })}` : '';
-    const text = t(key, {
+    const text = t(line.surprisedFrom === undefined ? key : `${key}Surprised`, {
+      from: String(line.surprisedFrom ?? ''),
       name: line.name,
       points: String(line.points),
       missing: String(line.missing),
@@ -67,23 +87,28 @@ export async function fillEncounter(combat: Combat): Promise<void> {
     const id = actor.isToken ? (actor.baseActor?.id ?? actor.id!) : actor.id!;
     if (seen.has(id)) continue;
     seen.add(id);
-    if (actor.statuses.has('surprised')) {
-      surprised.push(actor.name);
-      continue;
-    }
     // Empowered : l'investiture remonte sans sphère (Advanced Encounters) ; ce module ne draine pas.
     if (actor.statuses.has('empowered')) {
       empowered.push(actor.name);
       continue;
     }
-    if (!previewRefill(actor).missing) continue;
-    const r = await refillActor(actor);
+    const isSurprised = actor.statuses.has('surprised');
+    const inv = investitureOf(actor);
+    const start = inv.value;
+    const { from, goal } = startPlan(start, inv.max.value, isSurprised, resetAtStart());
+    // Rien à remplir et rien à remettre à 0 : un surpris déjà à 1 ou plus reste où il est.
+    if (from >= goal && from === start) {
+      if (isSurprised) surprised.push(`${actor.name} (${start})`);
+      continue;
+    }
+    const r = await refillActor(actor, goal, from);
     lines.push({
       name: actor.name,
       points: r.points,
       missing: r.missing,
       lost: r.lost,
       unknown: r.unknown.length,
+      surprisedFrom: isSurprised ? start : undefined,
     });
   }
   const content = summaryHtml(

@@ -20,7 +20,9 @@ Then enable the module in your world, along with the Stormlight Handbook module.
 
 - **Breathe Stormlight** drains the character's infused spheres and restores Investiture. If there are not enough
   spheres, the refill is partial. The result is announced in the chat, with any Stormlight lost.
-- **Starting an encounter** does the same for every player character in it, except surprised ones, at no action cost.
+- **Starting an encounter** does the same for every player character in it, at no action cost. A surprised character
+  starts with 1 Investiture, as the rules say: raised to 1 by draining if lower, never lowered. The chat message names
+  them with their starting value.
   An Empowered character is not drained either: their Investiture is refilled without spending spheres, by Cosmere
   Advanced Encounters when it is active. The chat message names them.
 - **Highstorm:** a GM button (cloud icon, in the token controls) infuses the spheres of the party, or of the selected
@@ -32,6 +34,14 @@ Then enable the module in your world, along with the Stormlight Handbook module.
 
 Only player characters are tracked: adversaries keep their free refill. There is no setting to loosen the tracking: if
 you do not want it, do not enable the module.
+
+## Stormlight loss (world settings, both optional)
+
+- **Start of combat: Stormlight is lost, then refilled** (off by default). On: at the start of an encounter every
+  player character's Investiture first drops to 0, then is refilled by draining spheres: to the maximum, or to 1 if
+  surprised. Off: the rule above. An Empowered character is never reset nor drained.
+- **Investiture lost outside combat** (never by default; short rest, long rest or both). At the chosen rest, player
+  characters' Investiture drops to 0; spheres do not change. Empowered does not protect: the GM removes that state.
 
 ## Stormlight rate
 

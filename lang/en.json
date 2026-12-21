@@ -7,6 +7,18 @@
         "Hint": "Investiture restored by each drained sphere. Five chips always give 1 point.",
         "Proportional": "Proportional: a mark gives 1 point, a broam 4",
         "Flat": "One point per mark or broam"
+      },
+      "Reset": {
+        "Name": "Start of combat: Stormlight is lost, then refilled",
+        "Hint": "Off: a character who is not surprised starts full, a surprised one raised to 1 if lower (never lowered). On: every character's investiture first drops to 0, then is refilled by draining spheres, to the maximum, or to 1 if surprised."
+      },
+      "Loss": {
+        "Name": "Investiture lost outside combat",
+        "Hint": "At the chosen rest, player characters' investiture drops to 0 (spheres do not change). Empowered does not protect.",
+        "Never": "Never",
+        "Short": "On a short rest",
+        "Long": "On a long rest",
+        "Both": "On both"
       }
     },
     "Breathe": {
@@ -57,8 +69,10 @@
       "Partial": "{name}: partly filled, +{points} of {missing} (not enough charged spheres).",
       "Lost": "({lost} point(s) of Stormlight lost.)",
       "Unknown": "({count} pile(s) of unknown size left untouched.)",
-      "Surprised": "Surprised, not filled: {names}.",
-      "Empowered": "Empowered: filled without spheres: {names}."
+      "Surprised": "Surprised, already at 1 or more (kept): {names}.",
+      "Empowered": "Empowered: filled without spheres: {names}.",
+      "FilledSurprised": "{name}: surprised, from {from} to 1 (+{points}).",
+      "PartialSurprised": "{name}: surprised, from {from}; not enough charged spheres to reach 1 (+{points})."
     }
   }
 }

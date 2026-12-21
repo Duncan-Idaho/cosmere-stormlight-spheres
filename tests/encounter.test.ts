@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { summaryHtml } from '../src/encounter';
+import { startPlan, summaryHtml } from '../src/encounter';
+import { losesAt } from '../src/rest';
 import { escapeHtml } from '../src/text';
 
 const t = (key: string, data?: Record<string, string>) =>
@@ -32,5 +33,29 @@ describe('récapitulatif de début de rencontre', () => {
   });
   it('échappe le HTML', () => {
     expect(escapeHtml('<b>"x"&')).toBe('&#60;b&#62;&#34;x&#34;&#38;');
+  });
+});
+
+describe('investiture de départ', () => {
+  it("non surpris : plein, ou plein depuis 0 avec l'option", () => {
+    expect(startPlan(3, 5, false, false)).toEqual({ from: 3, goal: 5 });
+    expect(startPlan(3, 5, false, true)).toEqual({ from: 0, goal: 5 });
+  });
+  it('surpris : monte à 1, ne baisse jamais', () => {
+    expect(startPlan(0, 5, true, false)).toEqual({ from: 0, goal: 1 });
+    expect(startPlan(4, 5, true, false)).toEqual({ from: 4, goal: 4 });
+  });
+  it("surpris avec l'option : 0 puis 1", () => {
+    expect(startPlan(4, 5, true, true)).toEqual({ from: 0, goal: 1 });
+  });
+});
+
+describe('perte au repos', () => {
+  it('suit le réglage', () => {
+    expect(losesAt('short', 'never')).toBe(false);
+    expect(losesAt('short', 'short')).toBe(true);
+    expect(losesAt('long', 'short')).toBe(false);
+    expect(losesAt('long', 'long')).toBe(true);
+    expect(losesAt('short', 'both') && losesAt('long', 'both')).toBe(true);
   });
 });

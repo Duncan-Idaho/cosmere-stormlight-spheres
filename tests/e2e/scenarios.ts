@@ -61,7 +61,7 @@ export const SURPRISED = scenario(
   '6 Surpris',
   0,
   { 'spheres:mark': 5 },
-  'À mettre dans la même rencontre que le 2 : ni rempli, ni drainé, et le message le dit.',
+  "À mettre dans la même rencontre que le 2 : surpris, il passe de 0 à 1 en drainant un mark (4 restent chargés) ; le message le dit. Avec l'option « Début de combat : la Stormlight se perd puis se recharge », même résultat ; le 2, lui, repart de 0 puis est rempli.",
   true,
 );
 export const ONE_MARK = scenario(

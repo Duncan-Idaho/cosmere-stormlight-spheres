@@ -105,23 +105,32 @@ export const investitureOf = (actor: Actor): Investiture =>
   (actor.system as unknown as { resources: { inv: Investiture } }).resources.inv;
 
 /** Points manquants et points que les sphères rendraient, sans rien écrire. */
-export function previewRefill(actor: Actor): {
+export function previewRefill(
+  actor: Actor,
+  goal?: number,
+  from?: number,
+): {
   missing: number;
   points: number;
   /** Au moins une sphère chargée, même si elle ne rend rien (moins de 5 chips, taille inconnue). */
   charged: boolean;
 } {
   const inv = investitureOf(actor);
-  const missing = Math.max(0, Math.floor(inv.max.value - inv.value));
+  const missing = Math.max(0, Math.floor((goal ?? inv.max.value) - (from ?? inv.value)));
   const piles = pilesOf(actor);
   const charged = piles.some((pile) => stateOf(pile.currency) === 'charged' && pile.quantity > 0);
   return { missing, points: planDrain(piles, missing, drainRate()).points, charged };
 }
 
-/** Draine les sphères de l'acteur puis écrit l'investiture rendue. */
-export async function refillActor(actor: Actor): Promise<Refill> {
+/**
+ * Draine les sphères de l'acteur puis écrit l'investiture rendue : de `from` (sa valeur par défaut)
+ * jusqu'à `goal` (son maximum par défaut) au plus.
+ */
+export async function refillActor(actor: Actor, goal?: number, from?: number): Promise<Refill> {
   const inv = investitureOf(actor);
-  const missing = Math.max(0, Math.floor(inv.max.value - inv.value));
+  const target = Math.min(goal ?? inv.max.value, inv.max.value);
+  const start = from ?? inv.value;
+  const missing = Math.max(0, Math.floor(target - start));
   const piles = pilesOf(actor);
   // Un seul calcul : ce qui est annoncé est ce qui est écrit, même si le réglage change entre-temps.
   const plan = planDrain(piles, missing, drainRate());
@@ -132,8 +141,8 @@ export async function refillActor(actor: Actor): Promise<Refill> {
   }
   const unknown = plan.unknown.map((id) => actor.items.get(id)?.name ?? id);
   if (plan.toDun.size) await writeOperations(actor, planWrite(piles, plan.toDun));
-  const value = Math.min(inv.max.value, inv.value + plan.points);
-  if (plan.points) await actor.update({ 'system.resources.inv.value': value } as never);
+  const value = Math.min(Math.max(target, start), start + plan.points);
+  if (value !== inv.value) await actor.update({ 'system.resources.inv.value': value } as never);
   return {
     missing,
     points: plan.points,

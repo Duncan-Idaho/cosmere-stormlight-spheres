@@ -78,6 +78,8 @@ export async function resetActors(page: Page): Promise<Hero> {
       for (const combat of [...game.combats]) await combat.delete();
       if (game.settings.settings.has(`${module}.rate`)) {
         await game.settings.set(module, 'rate', 'proportional');
+        await game.settings.set(module, 'resetAtStart', false);
+        await game.settings.set(module, 'restLoss', 'never');
       }
       const scene = game.scenes.active;
       const tokens = scene.tokens.map((token: any) => token.id);

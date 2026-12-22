@@ -71,6 +71,20 @@ export default miseEnPlace({
 });
 ```
 
+**Contrôler ce qui est vraiment actif, dans `preparer`.**
+
+- Un dossier lié prend la place du module installé de même identifiant dans l'instance (la doublure d'un module payant,
+  par exemple). Vérifier en jeu que c'est bien lui, par son titre ou sa version, et échouer sinon.
+- La version d'une dépendance dans l'instance peut ne pas être sa dernière release. Si le banc en vise une précise, la
+  télécharger **avant** la réservation (somme vérifiée, dans un dossier ignoré de git), la lier, et contrôler sa version.
+
+```js
+preparer: async (page) => {
+  const version = await page.evaluate(() => game.modules.get('ma-dependance').version);
+  if (version !== '1.2.3') throw new Error(`ma-dependance ${version} active, 1.2.3 attendue`);
+},
+```
+
 `tests/e2e/fixtures.mjs` :
 
 ```js
@@ -97,11 +111,17 @@ Entre deux essais, le monde revient à l'état laissé par `preparer`, par l'API
 si l'essai porte justement sur eux) :
 
 - chaque document créé par un essai porte sa marque : `Actor.create(marquer({ name, type }, marque))` (drapeau
-  `flags.world.banc`) ; jetons et objets embarqués aussi ;
-- après chaque essai, la fixture automatique ferme les fenêtres de chaque session, appelle
+  `flags.world.banc`) ; jetons et objets embarqués aussi. Marquer `prototypeToken` (`prototypeToken: { flags }`) suffit
+  pour tous les jetons de l'acteur : un jeton reprend les drapeaux de son prototype ;
+- après chaque essai, la fixture automatique, dans **chaque session ouverte**, ferme les fenêtres, appelle
   `game.modules.get(<module d'essai>).api.remiseAZero()` si le module d'essai l'expose (état propre au module : ce
-  qu'il garde hors des documents), supprime tous les documents marqués, et ferme tous les combats
-  (`toutSupprimer`, par défaut `['combats']`) ;
+  qu'il garde hors des documents) et vide les notifications ; chez le MJ, elle supprime aussi tous les documents
+  marqués et ferme tous les combats (`toutSupprimer`, par défaut `['combats']`) ;
+- `remiseAZero()` tourne donc aussi dans la page du joueur : l'état en mémoire s'y remet à zéro, les documents et les
+  réglages du monde s'y écrivent seulement `if (game.user.isGM)`. Un échec chez le joueur n'arrête pas le banc, il est
+  dit une fois dans sa sortie ; chez le MJ, il fait échouer l'essai ;
+- les messages de chat créés par le système ne portent pas la marque : si les essais en produisent,
+  `toutSupprimer: ['combats', 'messages']` ;
 - un réglage changé par l'essai passe par `reglages.poser('mon-module.cle', valeur)` : remis à sa valeur d'avant.
 
 ```js
@@ -116,12 +136,35 @@ test('la fiche affiche le bouton', async ({ mj, joueur, marque, reglages }) => {
 });
 ```
 
-Dans un module en TypeScript, `fixtures.d.mts` (même dossier) type `creerFixtures` : `mj`, `joueur`, `marque`,
-`reglages` s'utilisent sans retypage.
+Dans un module en TypeScript, `fixtures.d.mts`, `foundry.d.mts` et `mise-en-place.d.mts` (même dossier) typent ces
+trois fichiers : ni retypage, ni `allowJs`.
+
+`mj.erreurs` et `joueur.erreurs` (console et page) **s'accumulent pendant tout le worker**. Pour contrôler les erreurs à
+chaque essai, retenir l'indice déjà contrôlé :
+
+```js
+const vues = new Map();   // session -> nombre d'erreurs déjà contrôlées
+export function nouvellesErreurs(session) {
+  const nouvelles = session.erreurs.slice(vues.get(session) ?? 0);
+  vues.set(session, session.erreurs.length);
+  return nouvelles;
+}
+```
 
 La marque ne sert qu'à la **présence** : la remise à zéro supprime tout document qui en porte une. Quand les documents
 sont créés dans des aides qui tournent dans la page, une marque constante suffit ; la marque propre à l'essai
 (`marque`) n'est utile que pour distinguer des essais.
+
+### Liste de modules variable
+
+Changer les modules actifs demande un rechargement, et chaque page garde son ancienne liste tant qu'elle n'est pas
+rechargée. Si des essais demandent des listes différentes :
+
+- comparer les modules actifs **de chaque page** à la liste voulue (`game.modules.get(id).active`), et ne recharger que
+  celles qui diffèrent (`page.reload()` puis `attendrePret(page)`), sans reconnexion ; celle du joueur aussi, même quand
+  l'essai ne s'en sert pas ;
+- regrouper les essais de même liste par **projets Playwright** (`projects`, une option de fixture par projet) : la liste
+  ne change qu'une fois par projet.
 
 ### Jamais d'attente fixe
 
@@ -136,12 +179,17 @@ Un banc qui va plus vite découvre des courses. Les cas connus :
 - glissé de jeton : venir de hors du jeton, attendre son aperçu, redonner le dernier mouvement (Foundry ignore celui
   qui suit le précédent de trop près) ;
 - délai mesuré par `Date.now()` : avancer l'horloge du client plutôt que d'attendre ;
-- « rien ne se passe » : attendre le repos des hooks (ci-dessous).
+- dialogue : il se ferme en s'animant ; attendre sa disparition avant de rouvrir le même, sinon l'essai répond à
+  l'ancien ;
+- « rien ne se passe » : attendre le repos de la page (ci-dessous).
 
 ### Attente de repos
 
-`repos.mjs` suit les gestionnaires de `Hooks` (module essayé, système, autres modules), pour attendre que tous aient
-fini, y compris ceux qu'ils ont déclenchés. Il se charge dans la page, par le **module d'essai** : Foundry ne sert que
+`repos.mjs` suit, dans une page, les gestionnaires de `Hooks` (module essayé, système, autres modules) et les demandes au
+serveur qui attendent une réponse (`game.socket.emit` : documents, modèles de rendu). La page est au repos quand elle n'a
+ni gestionnaire ni demande en attente pendant deux allers-retours de suite avec le serveur. Un travail lancé sans être
+rendu (`void travail()` dans un gestionnaire, le clic « utiliser » du système) est donc attendu par ses demandes, et ce
+que le serveur avait déjà diffusé à cette page est arrivé. Il se charge dans la page, par le **module d'essai** : Foundry ne sert que
 les dossiers liés dans l'instance, on **copie donc `repos.mjs` tel quel dans le dossier du module d'essai** (à
 rediffuser avec le kit), et on l'appelle dès son chargement, avant tout `Hooks.on` du module d'essai :
 
@@ -164,9 +212,12 @@ await expect(bouton).toHaveCount(0);        // puis « rien d'autre ne s'est pas
 - `attendreRepos(page, { limite })` rend `false` si le repos n'est pas venu dans la limite (10 s par défaut) : un
   gestionnaire qui attend la réponse à un dialogue ne finit qu'une fois le dialogue répondu. Dans une boucle qui répond
   aux dialogues, une limite courte.
-- La remise à zéro du kit oublie ce qui reste en attente, dans les deux sessions : rien à écrire pour cela.
-- N'est pas attendu : un hook pas encore appelé (d'où l'effet vu d'abord), un travail qu'un gestionnaire lance sans
-  l'attendre, les minuteries, ce qu'un autre client fait en recevant le changement (attendre sur sa page aussi).
+- La remise à zéro du kit oublie ce qui reste en attente, dans chaque session : rien à écrire pour cela.
+- Une question posée à un autre client (`user.query`) compte comme une demande : pas de repos avant sa réponse.
+- **N'est pas suivi** : un hook pas encore appelé (d'où l'effet vu d'abord, quand il y en a un) ; dans un travail non
+  rendu, ce qui n'est pas une demande au serveur, soit les minuteries, les animations, les `fetch` et un dialogue laissé
+  ouvert (la page est « au repos » pendant qu'il attend sa réponse) ; ce qu'un autre client fait en recevant le
+  changement : attendre d'abord la page qui a fait le geste, puis celle qui observe.
 
 ### Essais en série dans un monde
 

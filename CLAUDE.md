@@ -155,7 +155,8 @@ entre MJ et joueur). La logique pure va dans **Vitest**.
 - Les sessions restent ouvertes : un essai ne laisse rien. Acteurs et jetons portent `MARK` (`createActors` ; un jeton la
   reprend du prototype de son acteur), que le kit supprime après l'essai, avec combats, messages et fenêtres. Un réglage se
   change par `reglages.poser('module.cle', valeur)`, jamais par `game.settings.set`. L'état gardé en mémoire par un module
-  d'essai se remet à zéro **dans chaque page** (le kit ne le fait que chez le MJ) : voir `approach.spec.ts`.
+  d'essai se remet à zéro dans chaque page par son `api.remiseAZero()`, que le kit appelle ; `approach.spec.ts` le fait
+  lui-même.
 - **Jamais d'attente fixe** (`waitForTimeout`, `setTimeout`) : une assertion qui réessaie, ou, pour vérifier que « rien ne
   se passe », `settled(page du geste, page qui observe)` (`foundry.ts`). Il suit les gestionnaires de hooks (kit) et les
   demandes au serveur, car notre module et le système lancent des promesses sans les rendre aux hooks.

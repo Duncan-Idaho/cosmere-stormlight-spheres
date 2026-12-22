@@ -8,8 +8,8 @@ import { ENCOUNTERS_ID } from './content';
 
 /** Version visée par le banc (CLAUDE.md, « Versions visées ») ; somme donnée par la page de la release. */
 export const ENCOUNTERS = {
-  version: '1.3.1.15',
-  sha256: '68234dcd649c215d33520064a3806adb96adfd77d6ef5b6bc20f5bf6d91c4f96',
+  version: '1.3.1.16',
+  sha256: '01652799f58960b412dd24f87ae92bb9542095a2460df28a3c92d126165af291',
 };
 
 /** Rend le dossier du module, téléchargé au besoin. */

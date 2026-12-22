@@ -57,7 +57,7 @@ Choix de conception, à revoir si l'essai en jeu les contredit :
 | Foundry VTT | 13.351 (travail) ; 14.371 surveillée | code non public : pas de lien |
 | Système `cosmere-rpg` | 3.1.2 (minimum déclaré 3.0.0) | `the-metalworks/cosmere-rpg`, tag `release-3.1.2` |
 | `cosmere-rpg-stormlight-handbook` | 3.0.1 (minimum déclaré 3.0.0) | module payant : pas de lien |
-| `cosmere-advanced-encounters` (facultatif) | 1.3.1.15 | `Duncan-Idaho/cosmere-advanced-encounters`, tag `release-1.3.1.15` |
+| `cosmere-advanced-encounters` (facultatif) | 1.3.1.16 | `Duncan-Idaho/cosmere-advanced-encounters`, tag `release-1.3.1.16` |
 
 Le banc vise la **dernière release** de chaque module de Duncan-Idaho dont ce module dépend (ici Advanced Encounters).
 Quand l'un d'eux publie, une issue de ce dépôt aligne le banc, le rejoue et publie si le code a dû changer.

@@ -22,9 +22,9 @@ Then enable the module in your world, along with the Stormlight Handbook module.
   spheres, the refill is partial. The result is announced in the chat, with any Stormlight lost.
 - **Starting an encounter** does the same for every player character in it, at no action cost. A surprised character
   starts with 1 Investiture, as the rules say: raised to 1 by draining if lower, never lowered. The chat message names
-  them with their starting value.
+  who was refilled with the spheres drained, who was already full, and surprised characters with their starting value.
   An Empowered character is not drained either: their Investiture is refilled without spending spheres, by Cosmere
-  Advanced Encounters when it is active. The chat message names them.
+  Advanced Encounters when it is active. The chat message names them too.
 - **Highstorm:** a GM button (cloud icon, in the token controls) infuses the spheres of the party, or of the selected
   tokens.
 - **Discharge:** its mirror (moon icon, in the token controls) makes the charged spheres of the same characters dun,

@@ -1,6 +1,7 @@
 // Début de rencontre : l'investiture des personnages joueurs est remplie en drainant leurs sphères.
 import { MODULE_ID } from './constants';
 import { investitureOf, refillActor } from './spheres/actor';
+import type { Size } from './spheres/core';
 import { resetAtStart } from './settings';
 import { escapeHtml } from './text';
 
@@ -24,6 +25,8 @@ export interface Line {
   name: string;
   points: number;
   missing: number;
+  /** Sphères drainées, par taille. */
+  counts: Record<Size, number>;
   /** Points de Stormlight perdus. */
   lost: number;
   /** Piles chargées dont la taille est inconnue (jamais drainées). */
@@ -40,8 +43,9 @@ export function summaryHtml(
   surprised: string[],
   t: Translate,
   empowered: string[] = [],
+  full: string[] = [],
 ): string | null {
-  if (!lines.length && !surprised.length && !empowered.length) return null;
+  if (!lines.length && !surprised.length && !empowered.length && !full.length) return null;
   const items = lines.map((line) => {
     const key = line.points >= line.missing ? 'CSPH.Encounter.Filled' : 'CSPH.Encounter.Partial';
     const unknown = line.unknown
@@ -54,10 +58,19 @@ export function summaryHtml(
       points: String(line.points),
       missing: String(line.missing),
     });
-    return `<li>${escapeHtml(text)}${escapeHtml(lost)}${escapeHtml(unknown)}</li>`;
+    const { mark, broam, chip } = line.counts;
+    const drained =
+      mark || broam || chip
+        ? ` ${t('CSPH.Encounter.Drained', { marks: String(mark), broams: String(broam), chips: String(chip) })}`
+        : '';
+    return `<li>${escapeHtml(text)}${escapeHtml(drained)}${escapeHtml(lost)}${escapeHtml(unknown)}</li>`;
   });
   if (surprised.length) {
     const text = t('CSPH.Encounter.Surprised', { names: surprised.join(', ') });
+    items.push(`<li>${escapeHtml(text)}</li>`);
+  }
+  if (full.length) {
+    const text = t('CSPH.Encounter.Full', { names: full.join(', ') });
     items.push(`<li>${escapeHtml(text)}</li>`);
   }
   if (empowered.length) {
@@ -80,6 +93,7 @@ export async function fillEncounter(combat: Combat): Promise<void> {
   const lines: Line[] = [];
   const surprised: string[] = [];
   const empowered: string[] = [];
+  const full: string[] = [];
   const seen = new Set<string>();
   for (const combatant of combat.combatants) {
     const actor = combatant.actor as Hero | null;
@@ -99,6 +113,8 @@ export async function fillEncounter(combat: Combat): Promise<void> {
     // Rien à remplir et rien à remettre à 0 : un surpris déjà à 1 ou plus reste où il est.
     if (from >= goal && from === start) {
       if (isSurprised) surprised.push(`${actor.name} (${start})`);
+      // Sans investiture (personnage non radiant), rien à dire.
+      else if (inv.max.value > 0) full.push(actor.name);
       continue;
     }
     const r = await refillActor(actor, goal, from);
@@ -106,6 +122,7 @@ export async function fillEncounter(combat: Combat): Promise<void> {
       name: actor.name,
       points: r.points,
       missing: r.missing,
+      counts: r.counts,
       lost: r.lost,
       unknown: r.unknown.length,
       surprisedFrom: isSurprised ? start : undefined,
@@ -116,6 +133,7 @@ export async function fillEncounter(combat: Combat): Promise<void> {
     surprised,
     (key, data) => (data ? game.i18n!.format(key, data) : game.i18n!.localize(key)),
     empowered,
+    full,
   );
   if (content)
     await ChatMessage.create({ content, speaker: { alias: game.i18n!.localize('CSPH.Title') } });

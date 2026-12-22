@@ -76,7 +76,9 @@
       "Lost": "({lost} point(s) of Stormlight lost.)",
       "Unknown": "({count} pile(s) of unknown size left untouched.)",
       "Surprised": "Surprised, already at 1 or more (kept): {names}.",
-      "Empowered": "Empowered: filled without spheres: {names}.",
+      "Empowered": "Empowered, no sphere drained: {names}.",
+      "Drained": "Spheres drained: {marks} mark(s), {broams} broam(s), {chips} chip(s).",
+      "Full": "Investiture already full, no sphere drained: {names}.",
       "FilledSurprised": "{name}: surprised, from {from} to 1 (+{points}).",
       "PartialSurprised": "{name}: surprised, from {from}; not enough charged spheres to reach 1 (+{points})."
     }

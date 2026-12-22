@@ -76,7 +76,9 @@
       "Lost": "({lost} point(s) de Lumière perdu(s).)",
       "Unknown": "({count} pile(s) de taille inconnue laissée(s) intacte(s).)",
       "Surprised": "Surpris, déjà à 1 ou plus (inchangé) : {names}.",
-      "Empowered": "Empowered : rempli sans sphère : {names}.",
+      "Empowered": "Empowered, aucune sphère drainée : {names}.",
+      "Drained": "Sphères drainées : {marks} mark(s), {broams} broam(s), {chips} chip(s).",
+      "Full": "Investiture déjà pleine, aucune sphère drainée : {names}.",
       "FilledSurprised": "{name} : surpris, de {from} à 1 (+{points}).",
       "PartialSurprised": "{name} : surpris, part de {from} ; pas assez de sphères chargées pour atteindre 1 (+{points})."
     }

@@ -6,6 +6,8 @@ import { escapeHtml } from '../src/text';
 const t = (key: string, data?: Record<string, string>) =>
   `${key}${data ? JSON.stringify(data) : ''}`;
 
+const none = { mark: 0, broam: 0, chip: 0 };
+
 describe('récapitulatif de début de rencontre', () => {
   it('ne dit rien sans personnage', () => {
     expect(summaryHtml([], [], t)).toBeNull();
@@ -13,8 +15,15 @@ describe('récapitulatif de début de rencontre', () => {
   it('distingue rempli, partiel, taille inconnue et surpris', () => {
     const html = summaryHtml(
       [
-        { name: 'A', points: 3, missing: 3, lost: 1, unknown: 0 },
-        { name: 'B', points: 1, missing: 4, lost: 0, unknown: 2 },
+        {
+          name: 'A',
+          points: 3,
+          missing: 3,
+          lost: 1,
+          unknown: 0,
+          counts: { mark: 3, broam: 0, chip: 0 },
+        },
+        { name: 'B', points: 0, missing: 4, lost: 0, unknown: 2, counts: none },
       ],
       ['C'],
       t,
@@ -24,11 +33,18 @@ describe('récapitulatif de début de rencontre', () => {
     expect(html).toContain('CSPH.Encounter.Unknown');
     expect(html.match(/CSPH\.Encounter\.Lost/g)).toHaveLength(1);
     expect(html).toContain('CSPH.Encounter.Surprised');
+    // Les sphères drainées sont nommées, sauf quand il n'y en a aucune.
+    expect(html.match(/CSPH\.Encounter\.Drained/g)).toHaveLength(1);
     expect(html.match(/<li>/g)).toHaveLength(3);
   });
   it('cite les Empowered à part, même seuls', () => {
     const html = summaryHtml([], [], t, ['E'])!;
     expect(html).toContain('CSPH.Encounter.Empowered');
+    expect(html.match(/<li>/g)).toHaveLength(1);
+  });
+  it('cite ceux déjà pleins, même seuls', () => {
+    const html = summaryHtml([], [], t, [], ['F'])!;
+    expect(html).toContain('CSPH.Encounter.Full');
     expect(html.match(/<li>/g)).toHaveLength(1);
   });
   it('échappe le HTML', () => {

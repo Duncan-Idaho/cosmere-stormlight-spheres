@@ -21,3 +21,6 @@
   width: 5em;
   margin-left: 0.5em;
 }
+.csph-hidden {
+  display: none !important;
+}

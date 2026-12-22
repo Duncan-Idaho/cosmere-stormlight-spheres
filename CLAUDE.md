@@ -44,6 +44,10 @@ joueurs. Le suivi du travail est dans les issues GitHub.
   neutre quand quelque chose a changé pour lui (sphères devenues dun, repos), rien sinon. La règle est par personnage
   concerné, non par joueur qui lit : les lignes des autres personnages restent. Highstorm et décharge ne nomment ni
   l'une ni l'autre : inchangés.
+- **Drainage caché** (#45) : réglage du monde `hideDrain`, `never` (défaut) / `veiled` (voile Stormlight baissé) /
+  `all`. Pour les personnages concernés, les joueurs ne lisent **rien** au début de rencontre ni après *Breathe
+  Stormlight* ; le MJ lit tout. Le joueur voyant ses propres chuchotements, le message porte le drapeau `hidden` et il
+  est masqué à son écran. Carte du système, avertissements de refus et message de repos : inchangés.
 - **Personnages joueurs seulement** : les adversaires gardent la recharge gratuite.
 - **Handbook Stormlight requis** : il fournit la monnaie `dun` et l'action *Breathe Stormlight*.
 - **Plus tard** : décharge automatique selon le calendrier, partielle ou selon la taille ; gemmes parfaites ; fabriaux et Shardplate.

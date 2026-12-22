@@ -6,6 +6,10 @@ const RATE = 'rate';
 const RESET = 'resetAtStart';
 const LOSS = 'restLoss';
 const EMPOWERED = 'restEmpowered';
+const HIDE_DRAIN = 'hideDrain';
+
+/** Drainage caché aux joueurs : jamais, pour les personnages voilés (Veiled Paths), ou pour tous. */
+export type HideDrain = 'never' | 'veiled' | 'all';
 
 /** Quand un repos agit : jamais, au repos long seulement, ou à chaque repos (court ou long). */
 export type RestLoss = 'never' | 'long' | 'rest';
@@ -28,6 +32,19 @@ export function registerSettings(): void {
       flat: 'CSPH.Setting.Rate.Flat',
     },
     default: 'proportional',
+  });
+  settings().register(MODULE_ID, HIDE_DRAIN, {
+    name: 'CSPH.Setting.HideDrain.Name',
+    hint: 'CSPH.Setting.HideDrain.Hint',
+    scope: 'world',
+    config: true,
+    type: String,
+    choices: {
+      never: 'CSPH.Setting.HideDrain.Never',
+      veiled: 'CSPH.Setting.HideDrain.Veiled',
+      all: 'CSPH.Setting.HideDrain.All',
+    },
+    default: 'never',
   });
   settings().register(MODULE_ID, RESET, {
     name: 'CSPH.Setting.Reset.Name',
@@ -75,6 +92,11 @@ const restChoice = (value: unknown): RestLoss =>
 export const restLoss = (): RestLoss => restChoice(settings().get(MODULE_ID, LOSS));
 
 export const restEmpowered = (): RestLoss => restChoice(settings().get(MODULE_ID, EMPOWERED));
+
+export const hideDrain = (): HideDrain => {
+  const value = settings().get(MODULE_ID, HIDE_DRAIN);
+  return value === 'veiled' || value === 'all' ? value : 'never';
+};
 
 export const drainRate = (): Rate =>
   settings().get(MODULE_ID, RATE) === 'flat' ? 'flat' : 'proportional';

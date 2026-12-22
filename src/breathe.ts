@@ -3,7 +3,7 @@
 import { MODULE_ID } from './constants';
 import { previewRefill, refillActor } from './spheres/actor';
 import { t } from './text';
-import { isVeiled, post } from './veil';
+import { hidesDrain, isVeiled, post } from './veil';
 
 const BREATHE_ID = 'breathe-stormlight';
 
@@ -31,8 +31,12 @@ async function onUse(item: UsedItem, options: UseOptions): Promise<void> {
   if (r.lost) lines.push(t('Breathe.Lost', { lost: r.lost }));
   if (r.points < r.missing) lines.push(t('Breathe.Partial'));
   if (r.unknown.length) lines.push(t('Breathe.Unknown', { names: r.unknown.join(', ') }));
-  // Voilé : le joueur apprend seulement ce qu'il voit, des sphères devenues dun.
-  const neutral = isVeiled(actor) ? { lines: [t('Veiled.Dun', { name: actor.name })] } : undefined;
+  // Drainage caché : rien aux joueurs. Voilé : ils apprennent seulement ce qu'ils voient, des sphères devenues dun.
+  const neutral = hidesDrain(actor)
+    ? null
+    : isVeiled(actor)
+      ? { lines: [t('Veiled.Dun', { name: actor.name })] }
+      : undefined;
   await post({ speaker: ChatMessage.getSpeaker({ actor }) }, { lines }, neutral);
 }
 

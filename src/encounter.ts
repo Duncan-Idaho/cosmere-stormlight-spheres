@@ -3,7 +3,7 @@ import { MODULE_ID } from './constants';
 import { investitureOf, refillActor } from './spheres/actor';
 import type { Size } from './spheres/core';
 import { resetAtStart } from './settings';
-import { isVeiled, moduleSpeaker, post, type Body } from './veil';
+import { hidesDrain, isVeiled, moduleSpeaker, post, type Body } from './veil';
 
 /**
  * Investiture de départ d'un personnage (ni Empowered, ni exclu) : d'où l'on part (`from`) et jusqu'où
@@ -80,7 +80,7 @@ function describe({ lines, surprised, empowered, full }: Report, t: Translate): 
 /**
  * Le message récapitulatif : `full` pour tous, sauf si des personnages voilés y figurent (`veiled`) ; les joueurs
  * lisent alors `neutral`, sans Stormlight ni investiture : les autres personnages (`open`) et, des voilés, les
- * seules sphères devenues dun. `neutral` à `null` : rien pour les joueurs. `full` à `null` : rien à dire.
+ * seules sphères devenues dun. Un personnage au drainage caché n'est que dans `all`. `neutral` à `null` : rien pour les joueurs. `full` à `null` : rien à dire.
  */
 export function summary(
   all: Report,
@@ -124,10 +124,12 @@ export async function fillEncounter(combat: Combat): Promise<void> {
     if (seen.has(id)) continue;
     seen.add(id);
     const isHidden = isVeiled(actor);
+    // Drainage caché : le personnage n'est cité que dans le texte du MJ.
+    const muted = hidesDrain(actor);
     const note = (list: 'surprised' | 'empowered' | 'full', name: string) => {
       all[list].push(name);
       if (isHidden) veiled = true;
-      else open[list].push(name);
+      if (!isHidden && !muted) open[list].push(name);
     };
     // Empowered : l'investiture remonte sans sphère (Advanced Encounters) ; ce module ne draine pas.
     if (actor.statuses.has('empowered')) {
@@ -156,10 +158,10 @@ export async function fillEncounter(combat: Combat): Promise<void> {
       surprisedFrom: isSurprised ? start : undefined,
     };
     all.lines.push(line);
-    if (isHidden) {
-      veiled = true;
-      hidden.push(line);
-    } else open.lines.push(line);
+    if (isHidden) veiled = true;
+    if (muted) continue;
+    if (isHidden) hidden.push(line);
+    else open.lines.push(line);
   }
   const { full, neutral } = summary(all, open, hidden, (key, data) =>
     data ? game.i18n!.format(key, data) : game.i18n!.localize(key),

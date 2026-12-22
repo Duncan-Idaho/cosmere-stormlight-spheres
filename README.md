@@ -42,6 +42,13 @@ warnings do not name Stormlight or Investiture to players about a character whos
 read a neutral text (some spheres have gone dun, the character has finished resting), or nothing; the GM reads the full
 text.
 
+## Hiding sphere draining (world setting)
+
+**Hide sphere draining from players**: never (default), for veiled characters only (Veiled Paths), or for every
+character. For the characters concerned, players read nothing about the draining at the start of an encounter or with
+Breathe Stormlight; the GM reads the full text. The system's own action card and the state of the spheres on the sheet
+do not change.
+
 ## Stormlight loss (world settings, both optional)
 
 - **Start of combat: Stormlight is lost, then refilled** (off by default). On: at the start of an encounter every

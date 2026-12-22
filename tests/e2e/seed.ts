@@ -13,6 +13,7 @@ import {
   MAX_INVESTITURE,
   MODULE_ID,
   PLAYER,
+  VEILED_ID,
 } from './content';
 import handbook from './modules/handbook/module.json' with { type: 'json' };
 import { assurerUtilisateur, attendrePret } from './kit/foundry.mjs';
@@ -24,7 +25,7 @@ import { assurerUtilisateur, attendrePret } from './kit/foundry.mjs';
 export async function setModules(pages: Page[], extra: string[], shipped = true): Promise<void> {
   const args = {
     wanted: [...(shipped ? [MODULE_ID] : []), HANDBOOK_ID, ...extra],
-    known: [MODULE_ID, HANDBOOK_ID, ENCOUNTERS_ID, APPROACH_ID],
+    known: [MODULE_ID, HANDBOOK_ID, ENCOUNTERS_ID, APPROACH_ID, VEILED_ID],
     essais: ESSAIS_ID,
   };
   await pages[0].evaluate(async ({ wanted, known, essais }) => {

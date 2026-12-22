@@ -7,6 +7,7 @@ import { addTool } from './party';
 import { registerRest } from './rest';
 import { registerSettings } from './settings';
 import { registerSheet } from './sheet';
+import { registerVeil } from './veil';
 import {
   dischargeActor,
   drainActor,
@@ -17,6 +18,7 @@ import {
 
 registerBreathe();
 registerSheet();
+registerVeil();
 
 Hooks.once('init', () => {
   console.log(`${MODULE_ID} | init`);

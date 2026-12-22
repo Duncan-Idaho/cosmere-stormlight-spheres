@@ -39,6 +39,11 @@ joueurs. Le suivi du travail est dans les issues GitHub.
   seul ; l'investiture ne bouge pas.
   - Repères : une sphère garde sa lumière environ 5 jours ; le Weeping et le Midpeace durent chacun environ 20 jours.
 - **Équipement** : état visible, bascule de tout ou partie d'une pile, regroupement des piles identiques.
+- **Veiled Paths** (2026-12-22, #40) : pour un personnage dont le voile Stormlight est baissé, aucun message du module
+  ne nomme au joueur la Stormlight ni l'investiture (ni Empowered) ; le MJ lit le texte complet. Le joueur lit un texte
+  neutre quand quelque chose a changé pour lui (sphères devenues dun, repos), rien sinon. La règle est par personnage
+  concerné, non par joueur qui lit : les lignes des autres personnages restent. Highstorm et décharge ne nomment ni
+  l'une ni l'autre : inchangés.
 - **Personnages joueurs seulement** : les adversaires gardent la recharge gratuite.
 - **Handbook Stormlight requis** : il fournit la monnaie `dun` et l'action *Breathe Stormlight*.
 - **Plus tard** : décharge automatique selon le calendrier, partielle ou selon la taille ; gemmes parfaites ; fabriaux et Shardplate.
@@ -58,6 +63,7 @@ Choix de conception, à revoir si l'essai en jeu les contredit :
 | Système `cosmere-rpg` | 3.1.2 (minimum déclaré 3.0.0) | `the-metalworks/cosmere-rpg`, tag `release-3.1.2` |
 | `cosmere-rpg-stormlight-handbook` | 3.0.1 (minimum déclaré 3.0.0) | module payant : pas de lien |
 | `cosmere-advanced-encounters` (facultatif) | 1.3.1.16 | `Duncan-Idaho/cosmere-advanced-encounters`, tag `release-1.3.1.16` |
+| `cosmere-veiled-paths` (facultatif) | 0.1.1 | `Duncan-Idaho/cosmere-veiled-paths`, tag `v0.1.1` |
 
 Le banc vise la **dernière release** de chaque module de Duncan-Idaho dont ce module dépend (ici Advanced Encounters).
 Quand l'un d'eux publie, une issue de ce dépôt aligne le banc, le rejoue et publie si le code a dû changer.
@@ -101,6 +107,11 @@ Sources : `the-metalworks/cosmere-rpg`, tag `release-3.1.2`, sauf mention contra
 - ✔ **Surpris** : état `surprised` (`actor.statuses`, `src/system/types/cosmere.ts`), lisible dès `combatStart`.
 - Foundry 13 est la version de travail ; rien qui casse en 14 : pas d'AppV1 nouvelle, pas de jQuery dans les hooks de
   rendu, éléments DOM natifs.
+- ✔ **Voile** : Veiled Paths (tag `v0.1.1`) n'expose pas d'API ; son état est le drapeau d'acteur
+  `flags['cosmere-veiled-paths'].veils`, un booléen par voile (`stormlight`), `true` : voilé (`src/veils.ts` de son dépôt).
+- **Chuchotement** : un joueur voit les chuchotements dont il est l'auteur. Pour lui taire un message qu'il crée, le
+  texte public est neutre et le texte complet, dans un drapeau, le remplace à l'écran du MJ
+  (`renderChatMessageHTML`, `src/veil.ts`). Le texte du drapeau est libre : brut, échappé au rendu.
 
 ## Contenu sous licence
 
@@ -138,9 +149,9 @@ entre MJ et joueur). La logique pure va dans **Vitest**.
   l'instance ; `checkLinks` (`seed.ts`) vérifie que ce sont bien les nôtres :
   - `modules/handbook/`, doublure fictive du Handbook, sous son identifiant, que notre `module.json` exige : la monnaie
     `dun`. L'instance a le vrai Handbook. L'action *Breathe Stormlight* fictive est dans `content.ts` ;
-  - Advanced Encounters, à la version visée : l'instance en a une autre. `dependances.ts` télécharge la release dans
-    `.cache/`, somme SHA256 vérifiée ; **version et somme s'y changent** quand il publie (et dans le manifeste du lanceur,
-    pour la recette).
+  - Advanced Encounters et Veiled Paths, à la version visée : l'instance n'a pas ces versions. `dependances.ts`
+    télécharge les releases dans `.cache/`, somme SHA256 vérifiée ; **version et somme s'y changent** quand ils publient
+    (et, pour Advanced Encounters, dans le manifeste du lanceur, pour la recette).
 - `fixtures.ts` : une connexion MJ et une joueur **par worker**. `gm` et `player` sont leurs pages, avec les modules de
   l'essai : `test.use({ extraModules: [...], shippedModule })` ; seules les pages dont la liste change sont rechargées.
   Après chaque essai, aucune erreur de console ne doit venir de nos modules, dans chaque session ouverte.

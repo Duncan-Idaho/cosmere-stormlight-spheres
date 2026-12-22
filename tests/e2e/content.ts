@@ -4,6 +4,7 @@ export const MODULE_ID = 'cosmere-stormlight-spheres';
 /** Doublure du Handbook (`modules/handbook/`) : même identifiant, que notre `module.json` exige. */
 export const HANDBOOK_ID = 'cosmere-rpg-stormlight-handbook';
 export const ENCOUNTERS_ID = 'cosmere-advanced-encounters';
+export const VEILED_ID = 'cosmere-veiled-paths';
 /** Mécanismes à l'essai (`modules/approche/`), hors du module livré. */
 export const APPROACH_ID = 'csph-e2e-approche';
 

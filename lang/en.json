@@ -81,6 +81,13 @@
       "Full": "Investiture already full, no sphere drained: {names}.",
       "FilledSurprised": "{name}: surprised, from {from} to 1 (+{points}).",
       "PartialSurprised": "{name}: surprised, from {from}; not enough charged spheres to reach 1 (+{points})."
+    },
+    "Veiled": {
+      "Title": "Spheres",
+      "Dun": "Some of {name}'s spheres have gone dun.",
+      "Encounter": "Start of the encounter",
+      "Rested": "{name} has finished resting.",
+      "NothingHappens": "Nothing happens."
     }
   }
 }

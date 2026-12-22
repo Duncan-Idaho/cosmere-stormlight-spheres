@@ -1,30 +1,46 @@
-// Advanced Encounters : l'instance du service en a une autre version. La release visée est téléchargée une fois dans
-// .cache/, somme SHA256 vérifiée, puis liée à la place de celle de l'instance.
+// Modules de Duncan-Idaho : l'instance du service n'a pas les versions visées. Chaque release visée est téléchargée
+// une fois dans .cache/, somme SHA256 vérifiée, puis liée dans l'instance.
 import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { existsSync, mkdirSync, renameSync, rmSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
-import { ENCOUNTERS_ID } from './content';
+import { ENCOUNTERS_ID, VEILED_ID } from './content';
 
-/** Version visée par le banc (CLAUDE.md, « Versions visées ») ; somme donnée par la page de la release. */
+/** Versions visées par le banc (CLAUDE.md, « Versions visées ») ; sommes données par les pages des releases. */
 export const ENCOUNTERS = {
   version: '1.3.1.16',
   sha256: '01652799f58960b412dd24f87ae92bb9542095a2460df28a3c92d126165af291',
 };
+export const VEILED = {
+  version: '0.1.1',
+  sha256: 'f71db55e3e190b1b257f114c8a167a7af7b1394315e620cf5ea28d34aec51883',
+};
+
+export function fetchEncounters(): Promise<string> {
+  const tag = `release-${ENCOUNTERS.version}`;
+  return fetchModule(ENCOUNTERS_ID, ENCOUNTERS, tag, `${ENCOUNTERS_ID}-${tag}.zip`);
+}
+
+export function fetchVeiledPaths(): Promise<string> {
+  return fetchModule(VEILED_ID, VEILED, `v${VEILED.version}`, 'module.zip');
+}
 
 /** Rend le dossier du module, téléchargé au besoin. */
-export async function fetchEncounters(): Promise<string> {
-  const { version, sha256 } = ENCOUNTERS;
-  const folder = path.resolve('.cache', `${ENCOUNTERS_ID}-${version}`);
+async function fetchModule(
+  id: string,
+  { version, sha256 }: { version: string; sha256: string },
+  tag: string,
+  asset: string,
+): Promise<string> {
+  const folder = path.resolve('.cache', `${id}-${version}`);
   if (existsSync(path.join(folder, 'module.json'))) return folder;
 
-  const tag = `release-${version}`;
-  const url = `https://github.com/Duncan-Idaho/${ENCOUNTERS_ID}/releases/download/${tag}/${ENCOUNTERS_ID}-${tag}.zip`;
+  const url = `https://github.com/Duncan-Idaho/${id}/releases/download/${tag}/${asset}`;
   const response = await fetch(url);
-  if (!response.ok) throw new Error(`Advanced Encounters : ${url} répond ${response.status}`);
+  if (!response.ok) throw new Error(`${id} : ${url} répond ${response.status}`);
   const zip = Buffer.from(await response.arrayBuffer());
   const found = createHash('sha256').update(zip).digest('hex');
-  if (found !== sha256) throw new Error(`Advanced Encounters : somme SHA256 inattendue (${found})`);
+  if (found !== sha256) throw new Error(`${id} : somme SHA256 inattendue (${found})`);
 
   const partial = `${folder}.part`;
   rmSync(partial, { recursive: true, force: true });

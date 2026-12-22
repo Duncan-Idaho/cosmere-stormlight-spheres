@@ -1,51 +1,72 @@
-import { expect, test as base, type Page } from '@playwright/test';
-import { GM, moduleErrors, PLAYER } from './content';
-import { join, leave, type Session } from './foundry';
+// Fixtures du kit (tests/e2e/kit/fixtures.mjs) : une session MJ et une session joueur par worker, avec le canevas
+// (Advanced Encounters lit les jetons affichés), et la remise à zéro par l'API après chaque essai.
+import { expect, type Page } from '@playwright/test';
+import type { SessionBanc } from './kit/fixtures.mjs';
+import { creerFixtures } from './kit/fixtures.mjs';
+import { ESSAIS_ID, GM, moduleErrors, PLAYER } from './content';
 import { setModules } from './seed';
 
 interface Fixtures {
-  /** Modules actifs en plus du nôtre et de la doublure du Handbook. */
+  /** Modules actifs en plus du nôtre et des doublures du banc. */
   extraModules: string[];
   /** Notre module est actif (défaut) ; faux pour éprouver le système et les modules d'essai seuls. */
   shippedModule: boolean;
-  gmSession: Session;
-  playerSession: Session;
-  /** Page connectée en MJ. */
+  /** Page du MJ, avec les modules de l'essai. */
   gm: Page;
-  /** Page connectée avec l'utilisateur joueur. */
+  /** Page du joueur, avec les modules de l'essai. */
   player: Page;
+  checkSessions: void;
 }
 
-/** Chaque session vérifie à la fin qu'aucune erreur de console ne vient de nos modules. */
-async function session(
-  browser: Parameters<typeof join>[0],
-  baseURL: string,
-  user: string,
-  use: (session: Session) => Promise<void>,
-) {
-  const opened = await join(browser, baseURL, user);
-  try {
-    await use(opened);
-    expect(moduleErrors(opened.errors), `erreurs de nos modules (${user})`).toEqual([]);
-  } finally {
-    await leave(opened);
-  }
-}
+/** Sessions ouvertes dans ce worker, et nombre d'erreurs déjà contrôlées. */
+const checked = new Map<SessionBanc, number>();
+const track = (session: SessionBanc) => checked.set(session, checked.get(session) ?? 0);
 
-export const test = base.extend<Fixtures>({
+const kit = creerFixtures({
+  mj: GM,
+  joueur: PLAYER,
+  canvas: true,
+  moduleEssai: ESSAIS_ID,
+  // Les messages viennent du système et de notre module : ils ne portent pas la marque du banc.
+  toutSupprimer: ['combats', 'messages'],
+});
+
+export const test = kit.extend<Fixtures>({
   extraModules: [[], { option: true }],
   shippedModule: [true, { option: true }],
-  gmSession: async ({ browser, baseURL, extraModules, shippedModule }, use) =>
-    session(browser, baseURL!, GM, async (opened) => {
-      await setModules(opened.page, extraModules, shippedModule);
-      await use(opened);
-    }),
-  playerSession: async ({ browser, baseURL, gmSession }, use) => {
-    void gmSession; // demandée pour l'ordre seulement : les modules sont choisis avant que le joueur arrive
-    await session(browser, baseURL!, PLAYER, use);
+  gm: async ({ mj, extraModules, shippedModule }, use) => {
+    track(mj);
+    // Le joueur, s'il est déjà connecté, suit le MJ, même quand l'essai ne se sert pas de lui.
+    const others = [...checked.keys()].filter((session) => session !== mj);
+    await setModules(
+      [mj, ...others].map(({ page }) => page),
+      extraModules,
+      shippedModule,
+    );
+    await use(mj.page);
   },
-  gm: async ({ gmSession }, use) => use(gmSession.page),
-  player: async ({ playerSession }, use) => use(playerSession.page),
+  player: async ({ gm, joueur, extraModules, shippedModule }, use) => {
+    track(joueur);
+    await setModules([gm, joueur.page], extraModules, shippedModule);
+    await use(joueur.page);
+  },
+  // Après chaque essai, dans chaque session ouverte : aucune erreur de console ne vient de nos modules.
+  checkSessions: [
+    async ({ mj }, use) => {
+      track(mj);
+      await use();
+      for (const [session, seen] of checked) {
+        // Les notifications d'un essai ne doivent pas compter dans le suivant.
+        await session.page.evaluate(() => void ui.notifications.clear());
+        const errors = session.erreurs.slice(seen);
+        checked.set(session, session.erreurs.length);
+        expect
+          .soft(moduleErrors(errors), `erreurs de nos modules (${session.utilisateur})`)
+          .toEqual([]);
+      }
+    },
+    { auto: true },
+  ],
 });
 
 export { expect };

@@ -5,54 +5,79 @@ import {
   APPROACH_ID,
   BREATHE,
   ENCOUNTERS_ID,
+  ESSAIS_ID,
   FOE,
   HANDBOOK_ID,
   HERO,
+  MARK,
   MAX_INVESTITURE,
   MODULE_ID,
   PLAYER,
 } from './content';
-import { waitForReady } from './foundry';
+import handbook from './modules/handbook/module.json' with { type: 'json' };
+import { assurerUtilisateur, attendrePret } from './kit/foundry.mjs';
 
 /**
  * Active notre module (sauf `shipped` faux), la doublure du Handbook et `extra` ; les autres modules du banc sont
- * inactifs.
+ * inactifs. La première page est celle du MJ ; seules les pages dont la liste change sont rechargées, sans reconnexion.
  */
-export async function setModules(page: Page, extra: string[], shipped = true): Promise<void> {
-  const changed = await page.evaluate(
-    async ({ wanted, known, encounters }) => {
-      const missing = wanted.filter((id) => !game.modules.get(id));
-      if (missing.length) throw new Error(`modules absents de l'instance : ${missing.join(', ')}`);
-      if (known.every((id) => (game.modules.get(id)?.active ?? false) === wanted.includes(id)))
-        return false;
-      const configuration = { ...game.settings.get('core', 'moduleConfiguration') };
-      for (const id of known) configuration[id] = wanted.includes(id);
-      await game.settings.set('core', 'moduleConfiguration', configuration);
-      return wanted.includes(encounters) ? 'encounters' : true;
-    },
-    {
-      wanted: [...(shipped ? [MODULE_ID] : []), HANDBOOK_ID, ...extra],
-      known: [MODULE_ID, HANDBOOK_ID, ENCOUNTERS_ID, APPROACH_ID],
-      encounters: ENCOUNTERS_ID,
-    },
+export async function setModules(pages: Page[], extra: string[], shipped = true): Promise<void> {
+  const args = {
+    wanted: [...(shipped ? [MODULE_ID] : []), HANDBOOK_ID, ...extra],
+    known: [MODULE_ID, HANDBOOK_ID, ENCOUNTERS_ID, APPROACH_ID],
+    essais: ESSAIS_ID,
+  };
+  await pages[0].evaluate(async ({ wanted, known, essais }) => {
+    const missing = wanted.filter((id) => !game.modules.get(id));
+    if (missing.length) throw new Error(`modules absents de l'instance : ${missing.join(', ')}`);
+    const before = game.settings.get('core', 'moduleConfiguration');
+    const after = { ...before };
+    for (const id of known) after[id] = wanted.includes(id);
+    // Absent du monde de recette.
+    if (game.modules.get(essais)) after[essais] = true;
+    if (Object.keys(after).every((id) => !!after[id] === !!before[id])) return;
+    await game.settings.set('core', 'moduleConfiguration', after);
+  }, args);
+  await Promise.all(
+    pages.map(async (page) => {
+      const active = () =>
+        page.evaluate(
+          ({ wanted, known }) =>
+            known.every((id) => (game.modules.get(id)?.active ?? false) === wanted.includes(id)),
+          args,
+        );
+      if (await active()) return;
+      await page.reload();
+      await attendrePret(page);
+      if (!(await active())) throw new Error(`modules demandés non actifs : ${args.wanted}`);
+    }),
   );
-  if (!changed) return;
-  await page.reload();
-  await waitForReady(page);
-  if (changed !== 'encounters') return;
-  // Les notes de version d'Advanced Encounters recouvriraient les fiches.
-  await page.evaluate(
-    (id) => game.settings.set(id, 'latestVersion', game.modules.get(id).version),
+}
+
+/** L'instance a aussi le vrai Handbook et un autre Advanced Encounters : ce sont les nôtres qui doivent être actifs. */
+export async function checkLinks(page: Page, encounters: string): Promise<void> {
+  const found = await page.evaluate(
+    (ids) => ids.map((id) => game.modules.get(id)).map((m: any) => [m.title, m.version]),
+    [HANDBOOK_ID, ENCOUNTERS_ID],
+  );
+  if (found[0][0] !== handbook.title)
+    throw new Error(`la doublure du Handbook n'est pas active : ${found[0].join(' ')}`);
+  if (found[1][1] !== encounters)
+    throw new Error(`Advanced Encounters ${found[1][1]} actif, ${encounters} attendu`);
+}
+
+/** Advanced Encounters note sa version au premier chargement : ses notes de version ne s'ouvrent plus ensuite. */
+export async function skipReleaseNotes(page: Page): Promise<void> {
+  await page.waitForFunction(
+    (id) => game.settings.get(id, 'latestVersion') === game.modules.get(id).version,
     ENCOUNTERS_ID,
   );
-  await page.reload();
-  await waitForReady(page);
 }
 
 /** Le joueur, sans mot de passe, et une scène active. */
 export async function seedWorld(page: Page): Promise<void> {
-  await page.evaluate(async (player) => {
-    await User.create({ name: player, role: CONST.USER_ROLES.PLAYER });
+  await assurerUtilisateur(page, PLAYER);
+  await page.evaluate(async () => {
     const scene = await Scene.create({
       name: 'Test scene',
       width: 2000,
@@ -62,7 +87,7 @@ export async function seedWorld(page: Page): Promise<void> {
       tokenVision: false,
     });
     await scene.activate();
-  }, PLAYER);
+  });
 }
 
 export interface Hero {
@@ -71,30 +96,20 @@ export interface Hero {
   breathe: string;
 }
 
-/** Refait les acteurs du banc : deux personnages du joueur, un adversaire ; investiture du premier vide. */
-export async function resetActors(page: Page): Promise<Hero> {
+/** Crée les acteurs d'un essai : deux personnages du joueur, un adversaire ; investiture du premier vide. */
+export async function createActors(page: Page): Promise<Hero> {
   return page.evaluate(
-    async ({ hero, ally, foe, player, breathe, max, module }) => {
-      for (const combat of [...game.combats]) await combat.delete();
-      if (game.settings.settings.has(`${module}.rate`)) {
-        await game.settings.set(module, 'rate', 'proportional');
-        await game.settings.set(module, 'resetAtStart', false);
-        await game.settings.set(module, 'restLoss', 'never');
-      }
-      const scene = game.scenes.active;
-      const tokens = scene.tokens.map((token: any) => token.id);
-      await scene.deleteEmbeddedDocuments('Token', tokens);
-      await Actor.deleteDocuments(game.actors.map((actor: any) => actor.id));
-      await ChatMessage.deleteDocuments(game.messages.map((message: any) => message.id));
+    async ({ hero, ally, foe, player, breathe, max, flags }) => {
       const ownership = { [game.users.getName(player).id]: CONST.DOCUMENT_OWNERSHIP_LEVELS.OWNER };
       const system = {
         resources: { inv: { value: 0, max: { override: max, useOverride: true } } },
       };
-      const prototypeToken = { actorLink: true };
+      // Un jeton reprend les drapeaux de son prototype : la marque passe à tous ceux de l'acteur.
+      const prototypeToken = { actorLink: true, flags };
       await Actor.implementation.create([
-        { name: hero, type: 'character', ownership, system, prototypeToken },
-        { name: ally, type: 'character', ownership, system, prototypeToken },
-        { name: foe, type: 'adversary', prototypeToken },
+        { name: hero, type: 'character', ownership, system, prototypeToken, flags },
+        { name: ally, type: 'character', ownership, system, prototypeToken, flags },
+        { name: foe, type: 'adversary', prototypeToken, flags },
       ]);
       const actor = game.actors.getName(hero);
       const [action] = await actor.createEmbeddedDocuments('Item', [breathe]);
@@ -107,7 +122,7 @@ export async function resetActors(page: Page): Promise<Hero> {
       player: PLAYER,
       breathe: BREATHE,
       max: MAX_INVESTITURE,
-      module: MODULE_ID,
+      flags: MARK,
     },
   );
 }

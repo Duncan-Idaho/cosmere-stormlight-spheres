@@ -10,9 +10,10 @@ import {
   MAX_INVESTITURE,
   PLAYER,
   RULE_ID,
+  WITH_ENCOUNTERS,
 } from './content';
 import { expect, test } from './fixtures';
-import { waitForReady } from './foundry';
+import { settled } from './foundry';
 import {
   actionsLeft,
   cards,
@@ -22,83 +23,101 @@ import {
   openSheet,
   readItems,
 } from './play';
-import { prepareCombat, resetActors, setModules } from './seed';
+import { prepareCombat, createActors, setModules } from './seed';
+
+// Les pages restent ouvertes d'un essai à l'autre : l'état du module d'essai repart de zéro dans chacune.
+test.beforeEach(async ({ gm, player }) => {
+  for (const page of [gm, player]) {
+    await page.evaluate(
+      () =>
+        void Object.assign(csphApproche, {
+          mode: 'condition',
+          annuler: false,
+          utilisations: 0,
+          debuts: [],
+        }),
+    );
+  }
+});
 
 const SPHERE_IMAGE = /\/sphere_([a-z]+)_(chip|mark|broam)\.webp$/;
 
 for (const withEncounters of [false, true]) {
   const encounters = withEncounters ? [ENCOUNTERS_ID] : [];
 
-  test.describe(withEncounters ? 'avec Advanced Encounters' : 'sans Advanced Encounters', () => {
-    test.use({ extraModules: [APPROACH_ID, ...encounters], shippedModule: false });
+  test.describe(
+    withEncounters ? 'avec Advanced Encounters' : 'sans Advanced Encounters',
+    { tag: withEncounters ? WITH_ENCOUNTERS : [] },
+    () => {
+      test.use({ extraModules: [APPROACH_ID, ...encounters], shippedModule: false });
 
-    test('la règle se neutralise en mémoire ; module désactivé, elle revient', async ({
-      gm,
-      player,
-    }) => {
-      const hero = await resetActors(gm);
-      const before = await readItems(gm, hero.uuid);
-      expect(before.base).toEqual(before.client);
+      test('la règle se neutralise en mémoire ; module désactivé, elle revient', async ({
+        gm,
+        player,
+      }) => {
+        const hero = await createActors(gm);
+        const before = await readItems(gm, hero.uuid);
+        expect(before.base).toEqual(before.client);
 
-      let used = 0;
-      for (const page of [player, gm]) {
-        for (const mode of ['condition', 'regle']) {
-          await page.evaluate((mode) => void (csphApproche.mode = mode), mode);
-          await clickUse(page, hero.breathe);
-          await expect.poll(() => cards(gm, hero.breathe)).toBe(++used);
-          // Ce que la règle d'origine aurait fait a le temps d'arriver.
-          await page.waitForTimeout(1_000);
-          expect(await investiture(gm, hero.uuid), mode).toBe(0);
+        let used = 0;
+        for (const page of [player, gm]) {
+          for (const mode of ['condition', 'regle']) {
+            await page.evaluate((mode) => void (csphApproche.mode = mode), mode);
+            await clickUse(page, hero.breathe);
+            await expect.poll(() => cards(gm, hero.breathe)).toBe(++used);
+            // Ce que la règle d'origine aurait fait est arrivé.
+            await settled(page, gm);
+            expect(await investiture(gm, hero.uuid), mode).toBe(0);
+          }
+          expect(await page.evaluate(() => csphApproche.utilisations)).toBe(2);
+          expect(await readItems(page, hero.uuid)).toEqual(before);
         }
-        expect(await page.evaluate(() => csphApproche.utilisations)).toBe(2);
-        expect(await readItems(page, hero.uuid)).toEqual(before);
-      }
 
-      // Module d'essai désactivé : le même personnage, la même action.
-      await setModules(gm, encounters, false);
-      await player.reload();
-      await waitForReady(player);
-      for (const page of [player, gm]) {
+        // Module d'essai désactivé : le même personnage, la même action.
+        await setModules([gm, player], encounters, false);
+        for (const page of [player, gm]) {
+          await gm.evaluate(
+            async (uuid) => (await fromUuid(uuid)).update({ 'system.resources.inv.value': 0 }),
+            hero.uuid,
+          );
+          await expect.poll(() => investiture(page, hero.uuid)).toBe(0);
+          await clickUse(page, hero.breathe);
+          await expect.poll(() => investiture(gm, hero.uuid)).toBe(MAX_INVESTITURE);
+          await expect.poll(() => cards(gm, hero.breathe)).toBe(++used);
+        }
+        expect(await readItems(gm, hero.uuid)).toEqual(before);
+      });
+
+      test('combatStart part chez celui qui lance, avec les surpris', async ({ gm, player }) => {
+        await createActors(gm);
+        await prepareCombat(gm);
         await gm.evaluate(
-          async (uuid) => (await fromUuid(uuid)).update({ 'system.resources.inv.value': 0 }),
-          hero.uuid,
+          async (name) =>
+            game.actors.getName(name).toggleStatusEffect('surprised', { active: true }),
+          ALLY,
         );
-        await expect.poll(() => investiture(page, hero.uuid)).toBe(0);
-        await clickUse(page, hero.breathe);
-        await expect.poll(() => investiture(gm, hero.uuid)).toBe(MAX_INVESTITURE);
-        await expect.poll(() => cards(gm, hero.breathe)).toBe(++used);
-      }
-      expect(await readItems(gm, hero.uuid)).toEqual(before);
-    });
+        await clickStartCombat(gm);
+        await expect.poll(() => player.evaluate(() => game.combat?.round)).toBe(1);
 
-    test('combatStart part chez celui qui lance, avec les surpris', async ({ gm, player }) => {
-      await resetActors(gm);
-      await prepareCombat(gm);
-      await gm.evaluate(
-        async (name) => game.actors.getName(name).toggleStatusEffect('surprised', { active: true }),
-        ALLY,
-      );
-      await clickStartCombat(gm);
-      await expect.poll(() => player.evaluate(() => game.combat?.round)).toBe(1);
-
-      expect(await gm.evaluate(() => csphApproche.debuts)).toEqual([
-        {
-          utilisateur: GM,
-          tour: withEncounters ? null : 0,
-          surpris: [ALLY],
-          combattants: [HERO, ALLY, FOE].sort(),
-        },
-      ]);
-      expect(await player.evaluate(() => csphApproche.debuts), PLAYER).toEqual([]);
-    });
-  });
+        expect(await gm.evaluate(() => csphApproche.debuts)).toEqual([
+          {
+            utilisateur: GM,
+            tour: withEncounters ? null : 0,
+            surpris: [ALLY],
+            combattants: [HERO, ALLY, FOE].sort(),
+          },
+        ]);
+        expect(await player.evaluate(() => csphApproche.debuts), PLAYER).toEqual([]);
+      });
+    },
+  );
 }
 
-test.describe('avec Advanced Encounters, en rencontre', () => {
+test.describe('avec Advanced Encounters, en rencontre', { tag: WITH_ENCOUNTERS }, () => {
   test.use({ extraModules: [APPROACH_ID, ENCOUNTERS_ID], shippedModule: false });
 
   test('2 actions décomptées ; action annulée, rien de dépensé', async ({ gm, player }) => {
-    const hero = await resetActors(gm);
+    const hero = await createActors(gm);
     let used = 0;
     for (const page of [player, gm]) {
       await gm.evaluate(async () => {
@@ -122,7 +141,7 @@ test.describe('avec Advanced Encounters, en rencontre', () => {
 
       await page.evaluate(() => void (csphApproche.annuler = true));
       await clickUse(page, hero.breathe);
-      await page.waitForTimeout(1_000);
+      await settled(page, gm);
       expect(await actionsLeft(gm)).toBe(3);
       expect(await cards(gm, hero.breathe)).toBe(used);
 
@@ -139,7 +158,7 @@ test.describe('données', () => {
   test.use({ extraModules: [APPROACH_ID], shippedModule: false });
 
   test('un changement de l’acteur efface une règle désactivée en mémoire', async ({ gm }) => {
-    const hero = await resetActors(gm);
+    const hero = await createActors(gm);
     const states = await gm.evaluate(
       async ({ uuid, id, rule }) => {
         const actor = await fromUuid(uuid);
@@ -155,7 +174,7 @@ test.describe('données', () => {
   });
 
   test('l’image d’une sphère copiée d’un compendium donne sa taille', async ({ gm, player }) => {
-    const hero = await resetActors(gm);
+    const hero = await createActors(gm);
     const uuid = await gm.evaluate(async () => {
       const pack = game.packs.get('cosmere-rpg.items');
       await pack.getIndex();

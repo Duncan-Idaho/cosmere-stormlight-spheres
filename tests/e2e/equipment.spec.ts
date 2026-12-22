@@ -3,7 +3,7 @@ import type { Page } from '@playwright/test';
 import { FOE, HERO } from './content';
 import { expect, test } from './fixtures';
 import { openSheet } from './play';
-import { resetActors } from './seed';
+import { createActors } from './seed';
 
 const sphere = (size: string, quantity: number, currency: string) => ({
   name: `Test diamond ${size}`,
@@ -37,7 +37,7 @@ for (const who of ['gm', 'player'] as const) {
     player,
   }) => {
     const page = who === 'gm' ? gm : player;
-    await resetActors(gm);
+    await createActors(gm);
     await give(gm, HERO, [
       sphere('mark', 5, 'spheres'),
       sphere('mark', 2, 'dun'),
@@ -60,6 +60,7 @@ for (const who of ['gm', 'player'] as const) {
     const dialog = page.locator('dialog .csph-dialog');
     await dialog.locator('input[name="count"]').fill('3');
     await page.locator('dialog button[data-action="ok"]').click();
+    await expect(dialog).toHaveCount(0);
     await expect
       .poll(async () => spheres(page, HERO))
       .toEqual({ result: { 'spheres:mark': 2, 'dun:mark': 5, 'spheres:chip': 1 }, piles: 3 });
@@ -83,6 +84,7 @@ for (const who of ['gm', 'player'] as const) {
       .click();
     await dialog.locator('input[name="count"]').fill('5');
     await page.locator('dialog button[data-action="ok"]').click();
+    await expect(dialog).toHaveCount(0);
     await expect
       .poll(async () => spheres(page, HERO))
       .toEqual({ result: { 'spheres:mark': 7, 'dun:chip': 1 }, piles: 2 });
@@ -90,7 +92,7 @@ for (const who of ['gm', 'player'] as const) {
 }
 
 test('équipement : sans droit, pas de commande ; adversaire inchangé', async ({ gm, player }) => {
-  await resetActors(gm);
+  await createActors(gm);
   await give(gm, FOE, [sphere('mark', 2, 'dun')]);
   await give(gm, HERO, [sphere('mark', 2, 'dun')]);
   // Le joueur perd la propriété du personnage : il voit l'état, mais pas la commande.

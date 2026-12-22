@@ -161,6 +161,7 @@ const data = {
   max: MAX,
   module: MODULE_ID,
   items: [RADIANT, BREATHE, POWER],
+  flags: {},
   images: 'systems/cosmere-rpg/assets/icons/stormlight/items/spheres',
 };
 
@@ -181,13 +182,18 @@ async function reset(d: typeof data): Promise<void> {
   await Actor.deleteDocuments(game.actors.map((actor: any) => actor.id));
   await ChatMessage.deleteDocuments(game.messages.map((message: any) => message.id));
   const ownership = { [game.users.getName(d.player).id]: CONST.DOCUMENT_OWNERSHIP_LEVELS.OWNER };
-  const token = { actorLink: true, displayName: CONST.TOKEN_DISPLAY_MODES.ALWAYS };
+  const token = {
+    actorLink: true,
+    displayName: CONST.TOKEN_DISPLAY_MODES.ALWAYS,
+    flags: d.flags,
+  };
   const actors: any[] = [];
   for (const s of d.scenarios) {
     const actor = await Actor.implementation.create({
       name: s.name,
       type: 'character',
       ownership,
+      flags: d.flags,
       prototypeToken: { ...token, name: s.name },
       system: {
         resources: { inv: { value: s.investiture, max: { override: d.max, useOverride: true } } },
@@ -215,6 +221,7 @@ async function reset(d: typeof data): Promise<void> {
     await Actor.implementation.create({
       name: d.adversary,
       type: 'adversary',
+      flags: d.flags,
       prototypeToken: { ...token, name: d.adversary },
     }),
   );
@@ -231,7 +238,9 @@ async function reset(d: typeof data): Promise<void> {
   await scene.createEmbeddedDocuments('Token', tokens);
 }
 
-export const resetScenarios = (page: Page): Promise<void> => page.evaluate(reset, data);
+/** `flags` : la marque du banc (aucune dans le monde de recette). */
+export const resetScenarios = (page: Page, flags: object = {}): Promise<void> =>
+  page.evaluate(reset, { ...data, flags });
 
 /** Le journal des scénarios, et la macro du MJ qui remet tout à l'état de départ. */
 export async function addGuide(page: Page): Promise<void> {

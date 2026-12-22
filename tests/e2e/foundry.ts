@@ -1,52 +1,17 @@
-// Connexion à Foundry, sur le modèle des tests Playwright du système Cosmere
-// (the-metalworks/cosmere-rpg, src/tests/playwright, licence MIT, copyright (c) 2025 The Metalworks)
-// et du banc de Duncan-Idaho/cosmere-encounter-hud.
-import type { Browser, BrowserContext, Page } from '@playwright/test';
+// Attentes d'état dans une page Foundry.
+import type { Page } from '@playwright/test';
+import { ESSAIS_ID } from './content';
 
-/** Foundry refuse les écrans trop petits. */
-export const VIEWPORT = { width: 1600, height: 900 };
-
-export interface Session {
-  context: BrowserContext;
-  page: Page;
-  /** Erreurs de console et exceptions de la page, depuis la connexion. */
-  errors: string[];
-}
-
-export async function waitForReady(page: Page): Promise<void> {
-  await page.waitForFunction(() => typeof game !== 'undefined' && game.ready === true, null, {
-    timeout: 90_000,
-  });
-}
-
-/** Ouvre un navigateur séparé (donc une session Foundry séparée) et rejoint le monde, canvas compris (Advanced Encounters lit les jetons affichés). */
-export async function join(
-  browser: Browser,
-  baseURL: string,
-  userName: string,
-  viewport = VIEWPORT,
-): Promise<Session> {
-  const context = await browser.newContext({ baseURL, viewport });
-  const page = await context.newPage();
-
-  const errors: string[] = [];
-  page.on('pageerror', (error) => errors.push(error.stack ?? error.message));
-  page.on('console', (message) => {
-    if (message.type() === 'error') {
-      const { url } = message.location();
-      errors.push(url ? `${message.text()} (${url})` : message.text());
-    }
-  });
-
-  await page.goto('/join');
-  // `userid` en V13, `userId` en V14.
-  await page.selectOption('select[name="userid" i]', { label: userName });
-  await page.click('button[name="join"]');
-  await waitForReady(page);
-  return { context, page, errors };
-}
-
-/** Quitte proprement : sans fermeture, l'utilisateur reste « pris » sur la page de connexion. */
-export async function leave({ context }: Session): Promise<void> {
-  await context.close();
+/**
+ * Attend que chaque page n'ait plus rien en cours (module d'essai `modules/essais/`), dans l'ordre donné : d'abord
+ * celle qui a fait le geste, puis celle qui observe. Pour vérifier que « rien ne se passe » sans attente fixe.
+ */
+export async function settled(...pages: Page[]): Promise<void> {
+  for (const page of pages) {
+    const quiet = await page.evaluate(
+      (id) => game.modules.get(id).api.auRepos(10_000) as Promise<boolean>,
+      ESSAIS_ID,
+    );
+    if (!quiet) throw new Error('pas de repos après 10 s : un gestionnaire attend encore');
+  }
 }

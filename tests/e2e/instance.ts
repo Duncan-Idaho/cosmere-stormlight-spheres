@@ -1,18 +1,13 @@
-// Instance Foundry de test (tests/e2e/lanceur/instance.ps1) : lancement, port, arrêt par pid.
+// Instance du monde de recette de l'humain (tests/e2e/lanceur/instance.ps1) : lancement, port, arrêt par pid. Le banc,
+// lui, passe par le service de bancs, qui efface son instance à la fin.
 // Les données restent sous la racine du lanceur (FOUNDRY_TEST_ROOT), jamais dans le profil Foundry de la machine.
 // Sur le modèle de Duncan-Idaho/cosmere-encounter-hud (tests/e2e/instance.ts).
 import { execFileSync } from 'node:child_process';
-import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
-import { assertInstanceName, WORLD } from './content';
+import { WORLD } from './content';
 
 const LAUNCHER = path.resolve('tests/e2e/lanceur/instance.ps1');
-
-/** Un nom par dossier de travail : deux worktrees peuvent jouer leurs essais en même temps. */
-export const INSTANCE_NAME =
-  process.env.E2E_INSTANCE ??
-  `csph-e2e-${createHash('sha256').update(process.cwd().toLowerCase()).digest('hex').slice(0, 8)}`;
 
 let root: string | undefined;
 /** Racine des instances, telle que le lanceur la retient. */
@@ -20,7 +15,7 @@ const testRoot = () =>
   (root ??= execFileSync('pwsh', launcherCommand('racine'), { encoding: 'utf8' }).trim());
 
 /** Dossier de l'instance : données Foundry, journal, fiche du serveur. */
-export const instanceFolder = (name = INSTANCE_NAME) => path.join(testRoot(), 'instances', name);
+const instanceFolder = (name: string) => path.join(testRoot(), 'instances', name);
 
 export interface Instance {
   name: string;
@@ -43,33 +38,8 @@ function runInstanceScript(args: string): void {
   execFileSync('pwsh', launcherCommand(args), { stdio: 'inherit', timeout: 600_000 });
 }
 
-/** Repart d'une instance neuve, lie les modules et démarre Foundry sur un port libre de 127.0.0.1. */
-export function startInstance(
-  modules: string[],
-  name = INSTANCE_NAME,
-  { generation, prepare }: { generation?: number; prepare?: (folder: string) => void } = {},
-): Instance {
-  assertInstanceName(name);
-  const nameArg = `-Nom ${quote(name)}`;
-  const stop = () => {
-    runInstanceScript(`arreter ${nameArg}`);
-  };
-
-  try {
-    // Supprimer d'abord : le monde d'essai est recréé à chaque lancement.
-    runInstanceScript(`supprimer ${nameArg}`);
-    prepare?.(instanceFolder(name));
-    return launch(modules, name, generation);
-  } catch (error) {
-    stop();
-    throw error;
-  }
-}
-
 /** Ouvre une instance sans jamais l'effacer (recette de l'humain) ; déjà lancée, elle est reprise. */
-export const openInstance = (name: string, modules: string[]): Instance => launch(modules, name);
-
-function launch(modules: string[], name: string, generation?: number): Instance {
+export function openInstance(name: string, modules: string[]): Instance {
   const nameArg = `-Nom ${quote(name)}`;
   const stop = () => {
     runInstanceScript(`arreter ${nameArg}`);
@@ -82,9 +52,7 @@ function launch(modules: string[], name: string, generation?: number): Instance 
     const list = modules.map((dir) => quote(path.resolve(dir))).join(',');
     // Sans module à lier : instance nue.
     const link = list ? ` -Module ${list}` : '';
-    runInstanceScript(
-      `lancer ${nameArg}${generation ? ` -Generation ${generation}` : ''} -Monde ${quote(WORLD)}${link}${secrets}`,
-    );
+    runInstanceScript(`lancer ${nameArg} -Monde ${quote(WORLD)}${link}${secrets}`);
 
     const record = path.join(instanceFolder(name), 'instance.json');
     const { port } = JSON.parse(readFileSync(record, 'utf8')) as { port: number };

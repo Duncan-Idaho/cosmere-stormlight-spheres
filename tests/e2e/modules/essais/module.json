@@ -1,0 +1,8 @@
+{
+  "id": "csph-e2e-essais",
+  "title": "Stormlight Spheres bench helper (e2e)",
+  "description": "Lets the bench wait for a client to be at rest. Never shipped.",
+  "version": "0.0.0",
+  "compatibility": { "minimum": "13" },
+  "esmodules": ["essais.js"]
+}

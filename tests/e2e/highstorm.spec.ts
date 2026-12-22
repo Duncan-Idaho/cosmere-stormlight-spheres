@@ -1,7 +1,7 @@
 // Highstorm (#7) : le bouton du MJ, par le geste réel (clic sur l'outil, dialogue, confirmation).
 import { ALLY, FOE, HERO } from './content';
 import { expect, test } from './fixtures';
-import { prepareCombat, resetActors } from './seed';
+import { prepareCombat, createActors } from './seed';
 
 const tool = (page: import('@playwright/test').Page) => page.locator('[data-tool="csphHighstorm"]');
 
@@ -34,7 +34,7 @@ const select = (page: import('@playwright/test').Page, names: string[]) =>
   }, names);
 
 test('Highstorm : jetons choisis, groupe, avertissement, MJ seulement', async ({ gm, player }) => {
-  await resetActors(gm);
+  await createActors(gm);
   await prepareCombat(gm);
   await gm.evaluate(
     async ({ hero, ally, foe }) => {
@@ -74,6 +74,8 @@ test('Highstorm : jetons choisis, groupe, avertissement, MJ seulement', async ({
   await expect(dialog).not.toContainText(ALLY);
   await expect(dialog).not.toContainText(FOE);
   await yes(gm).click();
+  // Le dialogue se ferme en s'animant : le suivant ne s'ouvre qu'après lui.
+  await expect(dialog).toHaveCount(0);
   await expect
     .poll(async () => spheres(gm, HERO))
     .toEqual({
@@ -94,6 +96,7 @@ test('Highstorm : jetons choisis, groupe, avertissement, MJ seulement', async ({
   await expect(dialog).toContainText(ALLY);
   await expect(dialog).not.toContainText(FOE);
   await yes(gm).click();
+  await expect(dialog).toHaveCount(0);
   await expect
     .poll(async () => (await spheres(gm, ALLY)).result)
     .toEqual({

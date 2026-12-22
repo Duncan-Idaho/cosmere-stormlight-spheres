@@ -7,6 +7,14 @@ export const ENCOUNTERS_ID = 'cosmere-advanced-encounters';
 /** Mécanismes à l'essai (`modules/approche/`), hors du module livré. */
 export const APPROACH_ID = 'csph-e2e-approche';
 
+/** Attente du repos d'un client (`modules/essais/`), toujours actif au banc. */
+export const ESSAIS_ID = 'csph-e2e-essais';
+
+/** Étiquette des essais joués avec Advanced Encounters (voir `playwright.config.ts`). */
+export const WITH_ENCOUNTERS = '@avec-ae';
+/** Marque des documents créés par un essai : le kit les supprime après lui. */
+export const MARK = { world: { banc: 'essai' } };
+
 export const WORLD = 'essai';
 export const GM = 'Gamemaster';
 export const PLAYER = 'Joueur e2e';
@@ -48,13 +56,8 @@ export const BREATHE = {
   },
 };
 
-/** Une instance de recette de l'humain (`…recette…`) n'est jamais effacée par un banc. */
-export function assertInstanceName(name: string): void {
-  if (/recette/i.test(name)) {
-    throw new Error(`${name} : nom réservé à la recette de l'humain, en prendre un autre`);
-  }
-}
-
 /** Les erreurs de console qui viennent de nos modules (message ou pile qui les nomme). */
 export const moduleErrors = (errors: readonly string[]): string[] =>
-  errors.filter((error) => [MODULE_ID, HANDBOOK_ID, APPROACH_ID].some((id) => error.includes(id)));
+  errors.filter((error) =>
+    [MODULE_ID, HANDBOOK_ID, APPROACH_ID, ESSAIS_ID].some((id) => error.includes(id)),
+  );

@@ -41,7 +41,9 @@ async function setup(gm: Page, player: Page, own: string): Promise<{ own: Person
           'Item',
           actor.items.map((item: any) => item.id),
         );
-        const [action] = await actor.createEmbeddedDocuments('Item', [breathe, ...spheres]);
+        await actor.createEmbeddedDocuments('Item', [breathe, ...spheres]);
+        // Les documents créés ne reviennent pas toujours dans l'ordre demandé.
+        const action = actor.items.find((item: any) => item.type === 'action');
         people.push({ name, uuid: actor.uuid, breathe: action.id });
       }
       return people;

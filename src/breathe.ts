@@ -3,7 +3,7 @@
 import { MODULE_ID } from './constants';
 import { previewRefill, refillActor } from './spheres/actor';
 import { t } from './text';
-import { hidesDrain, isVeiled, post } from './veil';
+import { isVeiledReader, post } from './veil';
 
 const BREATHE_ID = 'breathe-stormlight';
 
@@ -24,20 +24,20 @@ async function onUse(item: UsedItem, options: UseOptions): Promise<void> {
   if (!concerns(item, options)) return;
   const actor = options.actor!;
   const r = await refillActor(actor);
+  const result = { name: actor.name, points: r.points, value: r.value, max: r.max };
   const lines = [
-    t('Breathe.Result', { name: actor.name, points: r.points, value: r.value, max: r.max }),
+    t('Breathe.Result', result),
     t('Breathe.Drained', { marks: r.counts.mark, broams: r.counts.broam, chips: r.counts.chip }),
   ];
   if (r.lost) lines.push(t('Breathe.Lost', { lost: r.lost }));
   if (r.points < r.missing) lines.push(t('Breathe.Partial'));
   if (r.unknown.length) lines.push(t('Breathe.Unknown', { names: r.unknown.join(', ') }));
-  // Drainage caché : rien aux joueurs. Voilé : ils apprennent seulement ce qu'ils voient, des sphères devenues dun.
-  const neutral = hidesDrain(actor)
-    ? null
-    : isVeiled(actor)
-      ? { lines: [t('Veiled.Dun', { name: actor.name })] }
-      : undefined;
-  await post({ speaker: ChatMessage.getSpeaker({ actor }) }, { lines }, neutral);
+  const speaker = ChatMessage.getSpeaker({ actor });
+  await post(
+    { speaker, body: { lines } },
+    { speaker, body: { lines: [t('NoSpheres.Breathe', result)] } },
+    [actor],
+  );
 }
 
 export function registerBreathe(): void {
@@ -77,8 +77,8 @@ export function registerBreathe(): void {
                 : 'Breathe.Nothing'
               : undefined;
         if (!refusal) return;
-        const hidden = isVeiled(options.actor) && !game.user?.isGM;
-        ui.notifications!.warn(t(hidden ? 'Veiled.NothingHappens' : refusal));
+        const hidden = !game.user!.isGM && isVeiledReader(game.user!, [options.actor!]);
+        ui.notifications!.warn(t(hidden ? 'NoSpheres.NothingHappens' : refusal));
         return false;
       }) as never,
     );

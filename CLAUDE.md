@@ -39,15 +39,14 @@ joueurs. Le suivi du travail est dans les issues GitHub.
   seul ; l'investiture ne bouge pas.
   - Repères : une sphère garde sa lumière environ 5 jours ; le Weeping et le Midpeace durent chacun environ 20 jours.
 - **Équipement** : état visible, bascule de tout ou partie d'une pile, regroupement des piles identiques.
-- **Veiled Paths** (2026-12-22, #40) : pour un personnage dont le voile Stormlight est baissé, aucun message du module
-  ne nomme au joueur la Stormlight ni l'investiture (ni Empowered) ; le MJ lit le texte complet. Le joueur lit un texte
-  neutre quand quelque chose a changé pour lui (sphères devenues dun, repos), rien sinon. La règle est par personnage
-  concerné, non par joueur qui lit : les lignes des autres personnages restent. Highstorm et décharge ne nomment ni
-  l'une ni l'autre : inchangés.
-- **Drainage caché** (#45) : réglage du monde `hideDrain`, `never` (défaut) / `veiled` (voile Stormlight baissé) /
-  `all`. Pour les personnages concernés, les joueurs ne lisent **rien** au début de rencontre ni après *Breathe
-  Stormlight* ; le MJ lit tout. Le joueur voyant ses propres chuchotements, le message porte le drapeau `hidden` et il
-  est masqué à son écran. Carte du système, avertissements de refus et message de repos : inchangés.
+- **Drainage caché et Veiled Paths** (2026-12-22, #40, #45, #54) : le secret est le **lien entre l'investiture et les
+  sphères**, et le mot « Stormlight » ; ni l'investiture ni *Empowered* n'en sont un. Au début de rencontre et après
+  *Breathe Stormlight*, deux textes : complet, ou **sans sphères** (l'investiture seule, titre et signature compris). Le MJ
+  lit toujours le complet. Pour un joueur, la règle porte sur le **lecteur**, quel que soit le personnage dont parle le
+  message : s'il possède un personnage au voile Stormlight baissé, il lit le texte sans sphères. Réglage du monde
+  `hideDrain` : `never` (défaut) et `veiled` appliquent cette règle (même effet : un lecteur voilé reste protégé avec
+  `never`), `all` donne le texte sans sphères à tous les joueurs. Avertissement de refus : neutre pour un lecteur voilé.
+  Carte du système, highstorm et décharge : inchangées. Message de repos : le même pour tous, au nom du personnage.
 - **Personnages joueurs seulement** : les adversaires gardent la recharge gratuite.
 - **Handbook Stormlight requis** : il fournit la monnaie `dun` et l'action *Breathe Stormlight*.
 - **Plus tard** : décharge automatique selon le calendrier, partielle ou selon la taille ; gemmes parfaites ; fabriaux et Shardplate.
@@ -113,9 +112,10 @@ Sources : `the-metalworks/cosmere-rpg`, tag `release-3.1.2`, sauf mention contra
   rendu, éléments DOM natifs.
 - ✔ **Voile** : Veiled Paths (tag `v0.1.1`) n'expose pas d'API ; son état est le drapeau d'acteur
   `flags['cosmere-veiled-paths'].veils`, un booléen par voile (`stormlight`), `true` : voilé (`src/veils.ts` de son dépôt).
-- **Chuchotement** : un joueur voit les chuchotements dont il est l'auteur. Pour lui taire un message qu'il crée, le
-  texte public est neutre et le texte complet, dans un drapeau, le remplace à l'écran du MJ
-  (`renderChatMessageHTML`, `src/veil.ts`). Le texte du drapeau est libre : brut, échappé au rendu.
+- **Texte selon le lecteur** : un joueur voit les chuchotements dont il est l'auteur, donc un chuchotement ne lui tait
+  rien. Le message public porte le texte sans sphères ; le texte complet et ses lecteurs, dans les drapeaux `gm` et
+  `readers`, le remplacent à leur écran (`renderChatMessageHTML`, `src/veil.ts`). Le texte du drapeau est libre : brut,
+  échappé au rendu. Il reste lisible dans la console du navigateur (dit dans le README).
 
 ## Contenu sous licence
 

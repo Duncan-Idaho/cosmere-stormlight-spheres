@@ -1,7 +1,6 @@
 // Perte de l'investiture hors combat : au repos choisi par le MJ, l'investiture des personnages retombe à 0.
 import { MODULE_ID } from './constants';
-import { t } from './text';
-import { isVeiled, moduleSpeaker, post } from './veil';
+import { escapeHtml, t } from './text';
 import { restEmpowered, restLoss, type RestLoss } from './settings';
 
 /** Ce repos (`short` ou `long`) agit-il selon le réglage ? */
@@ -31,12 +30,11 @@ async function lose(actor: Resting, inv: boolean, empowered: boolean): Promise<v
     'ActiveEffect',
     own.map((e) => e.id),
   );
-  const veiled = isVeiled(actor);
-  await post(
-    { speaker: moduleSpeaker(veiled) },
-    { lines: [t('Rest.EmpoweredRemoved', { name: actor.name })] },
-    veiled ? { lines: [t('Veiled.Rested', { name: actor.name })] } : undefined,
-  );
+  // Au nom du personnage : Empowered n'est pas un secret, le nom du module (« Stormlight ») en est un.
+  await ChatMessage.create({
+    speaker: ChatMessage.getSpeaker({ actor: actor as never }),
+    content: `<p>${escapeHtml(t('Rest.EmpoweredRemoved', { name: actor.name }))}</p>`,
+  } as never);
 }
 
 export function registerRest(): void {

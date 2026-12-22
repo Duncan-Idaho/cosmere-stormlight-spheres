@@ -8,7 +8,10 @@ const LOSS = 'restLoss';
 const EMPOWERED = 'restEmpowered';
 const HIDE_DRAIN = 'hideDrain';
 
-/** Drainage caché aux joueurs : jamais, pour les personnages voilés (Veiled Paths), ou pour tous. */
+/**
+ * Sphères tues aux joueurs : à personne, aux joueurs qui ont un personnage voilé (Veiled Paths), ou à tous. Ceux-là
+ * restent protégés avec `never` aussi : `never` et `veiled` ont le même effet (voir `fullReaders`, veil.ts).
+ */
 export type HideDrain = 'never' | 'veiled' | 'all';
 
 /** Quand un repos agit : jamais, au repos long seulement, ou à chaque repos (court ou long). */

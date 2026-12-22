@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { asBody, hidesDrain, isVeiled, post, toHtml } from '../src/veil';
+import { asBody, isVeiled, isVeiledReader, post, registerVeil, toHtml } from '../src/veil';
 
 const actor = (veils?: object) => ({
   flags: veils ? { 'cosmere-veiled-paths': { veils } } : {},
@@ -25,32 +25,88 @@ describe('voile Stormlight', () => {
   });
 });
 
-const withMode = (mode: string) =>
-  vi.stubGlobal('game', {
-    modules: new Map([['cosmere-veiled-paths', { active: true }]]),
-    settings: { get: () => mode },
+describe('texte selon le lecteur', () => {
+  const users = [
+    { id: 'gm', isGM: true },
+    { id: 'veiled', isGM: false },
+    { id: 'other', isGM: false },
+  ];
+  /** Un acteur du monde ; le MJ possède tout. */
+  const owned = (owner: string, stormlight: boolean) => ({
+    ...actor({ stormlight }),
+    testUserPermission: (user: { id: string; isGM: boolean }) => user.isGM || user.id === owner,
+  });
+  const world = [owned('veiled', true), owned('veiled', false), owned('other', false)];
+
+  /** Le message créé, `mode` réglé, dans un monde de ces acteurs. */
+  const sent = async (mode: string, actors: object[], concerned: object[] = [], active = true) => {
+    const create = vi.fn();
+    vi.stubGlobal('ChatMessage', { create });
+    vi.stubGlobal('game', {
+      modules: new Map([['cosmere-veiled-paths', { active }]]),
+      settings: { get: () => mode },
+      actors,
+      users,
+    });
+    await post(
+      { speaker: { alias: 'F' }, body: { lines: ['full'] } },
+      { speaker: { alias: 'S' }, body: { lines: ['safe'] } },
+      concerned as never,
+    );
+    return create.mock.calls[0]![0];
+  };
+  const split = (readers: string[]) => ({
+    speaker: { alias: 'S' },
+    content: '<p>safe</p>',
+    flags: { 'cosmere-stormlight-spheres': { gm: { lines: ['full'] }, readers } },
+  });
+  const plain = { speaker: { alias: 'F' }, content: '<p>full</p>' };
+
+  it('« veiled » et « never » : tous sauf les joueurs qui ont un personnage voilé', async () => {
+    expect(await sent('veiled', world)).toEqual(split(['gm', 'other']));
+    expect(await sent('never', world)).toEqual(split(['gm', 'other']));
+  });
+  it('« all » : le MJ seul', async () => {
+    expect(await sent('all', world)).toEqual(split(['gm']));
+    expect(await sent('all', world, [], false)).toEqual(split(['gm']));
+  });
+  it('texte complet pour tous quand personne n’est voilé, ou sans Veiled Paths', async () => {
+    expect(await sent('never', [world[1]!, world[2]!])).toEqual(plain);
+    expect(await sent('veiled', [world[1]!, world[2]!])).toEqual(plain);
+    expect(await sent('veiled', world, [], false)).toEqual(plain);
+  });
+  it('compte aussi un acteur de jeton non lié, absent du monde', async () => {
+    expect(await sent('veiled', [], [world[0]!])).toEqual(split(['gm', 'other']));
+    expect(isVeiledReader(users[1] as never, [world[0]!] as never)).toBe(true);
   });
 
-describe('drainage caché aux joueurs', () => {
-  const veiled = actor({ stormlight: true });
-  it('suit le réglage : personne, les voilés, ou tous', () => {
-    withMode('never');
-    expect([hidesDrain(veiled), hidesDrain(actor())]).toEqual([false, false]);
-    withMode('veiled');
-    expect([hidesDrain(veiled), hidesDrain(actor())]).toEqual([true, false]);
-    withMode('all');
-    expect([hidesDrain(veiled), hidesDrain(actor())]).toEqual([true, true]);
-  });
-  it('rien pour les joueurs : chuchoté au MJ et masqué chez son auteur', async () => {
-    const create = vi.fn();
-    vi.stubGlobal('ChatMessage', { create, getWhisperRecipients: () => [{ id: 'gm' }] });
-    await post({ speaker: {} }, { lines: ['a'] }, null);
-    expect(create).toHaveBeenCalledWith({
-      speaker: {},
-      content: '<p>a</p>',
-      whisper: ['gm'],
-      flags: { 'cosmere-stormlight-spheres': { hidden: true } },
-    });
+  it('n’affiche le texte complet qu’à ses lecteurs, et masque les messages de la 0.4.0', () => {
+    let hook!: (message: object, html: object) => void;
+    vi.stubGlobal('Hooks', { on: (_: string, f: typeof hook) => (hook = f) });
+    registerVeil();
+    const show = (user: object, flags: object) => {
+      vi.stubGlobal('game', { user });
+      const content = { innerHTML: 'safe' };
+      const classes: string[] = [];
+      hook(
+        { flags: { 'cosmere-stormlight-spheres': flags } },
+        { querySelector: () => content, classList: { add: (c: string) => classes.push(c) } },
+      );
+      return [content.innerHTML, ...classes];
+    };
+    const flags = { gm: { lines: ['full'] }, readers: ['gm', 'other'] };
+    expect(users.map((user) => show(user, flags)[0])).toEqual([
+      '<p>full</p>',
+      'safe',
+      '<p>full</p>',
+    ]);
+    // Avant : le MJ seul, sans liste de lecteurs ; ou masqué chez le joueur auteur.
+    expect(users.map((user) => show(user, { gm: { lines: ['full'] } })[0])).toEqual([
+      '<p>full</p>',
+      'safe',
+      'safe',
+    ]);
+    expect(users.map((user) => show(user, { hidden: true }).length)).toEqual([1, 2, 2]);
   });
 });
 

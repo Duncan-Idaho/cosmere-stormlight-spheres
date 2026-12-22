@@ -4,10 +4,10 @@
     "Setting": {
       "HideDrain": {
         "Name": "Hide sphere draining from players",
-        "Hint": "At the start of an encounter and with Breathe Stormlight, players read nothing about the characters concerned; the GM reads everything. \"Veiled\": Veiled Paths, Stormlight veil lowered.",
+        "Hint": "At the start of an encounter and with Breathe Stormlight, the players concerned read only the investiture gained: nothing about spheres or Stormlight. The GM reads everything. A player who owns a character whose Stormlight veil is lowered (Veiled Paths) is always concerned, even with \"Never\", and whichever character the message is about.",
         "Never": "Never",
-        "Veiled": "For veiled characters (Veiled Paths)",
-        "All": "For every character"
+        "Veiled": "From players with a veiled character (Veiled Paths)",
+        "All": "From every player"
       },
       "Rate": {
         "Name": "Stormlight rate",
@@ -89,11 +89,17 @@
       "FilledSurprised": "{name}: surprised, from {from} to 1 (+{points}).",
       "PartialSurprised": "{name}: surprised, from {from}; not enough lit spheres to reach 1 (+{points})."
     },
-    "Veiled": {
-      "Title": "Spheres",
-      "Dun": "Some of {name}'s spheres have gone dun.",
+    "NoSpheres": {
+      "Title": "Investiture",
       "Encounter": "Start of the encounter",
-      "Rested": "{name} has finished resting.",
+      "Breathe": "{name} recharges investiture: +{points} ({value}/{max}).",
+      "Filled": "{name}: investiture filled (+{points}).",
+      "Partial": "{name}: investiture partly filled, +{points} of {missing}.",
+      "FilledSurprised": "{name}: surprised, from {from} to 1 (+{points}).",
+      "PartialSurprised": "{name}: surprised, stays below 1 (from {from}, +{points}).",
+      "Surprised": "Surprised, already at 1 or more (kept): {names}.",
+      "Full": "Investiture already full: {names}.",
+      "Empowered": "Empowered: {names}.",
       "NothingHappens": "Nothing happens."
     }
   }

@@ -1,7 +1,17 @@
 // Banc par le service de bancs du poste : réserve une place, lie nos dossiers dans l'instance, active les modules,
 // prépare le monde ; la fonction rendue libère la place, même en échec. Sans service : « banc en jeu non disponible ».
 import { miseEnPlace } from './kit/mise-en-place.mjs';
-import { ENCOUNTERS_ID, ESSAIS_ID, GM, HANDBOOK_ID, MODULE_ID, PLAYER, VEILED_ID } from './content';
+import {
+  ENCOUNTERS_ID,
+  ESSAIS_ID,
+  GM,
+  HANDBOOK_ID,
+  MODULE_ID,
+  NEIGHBOUR,
+  PLAYER,
+  VEILED_ID,
+} from './content';
+import { assurerUtilisateur } from './kit/foundry.mjs';
 import { ENCOUNTERS, fetchEncounters, fetchVeiledPaths } from './dependances';
 import { checkLinks, seedWorld, setModules, skipReleaseNotes } from './seed';
 
@@ -28,6 +38,7 @@ export default async function globalSetup(): Promise<() => Promise<void>> {
       await checkLinks(page, ENCOUNTERS.version);
       await skipReleaseNotes(page);
       await seedWorld(page);
+      await assurerUtilisateur(page, NEIGHBOUR);
       await setModules([page], []);
     },
   })();

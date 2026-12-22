@@ -2,6 +2,7 @@
 // pas. Le message public porte un texte neutre ; le texte complet, dans un drapeau, le remplace à l'écran du MJ.
 // Un chuchotement ne suffirait pas : un joueur voit ceux dont il est l'auteur (Breathe Stormlight, repos).
 import { MODULE_ID } from './constants';
+import { hideDrain } from './settings';
 import { escapeHtml, t } from './text';
 
 const VEILED_PATHS_ID = 'cosmere-veiled-paths';
@@ -14,6 +15,12 @@ export function isVeiled(actor: unknown): boolean {
   if (!game.modules?.get(VEILED_PATHS_ID)?.active) return false;
   const flags = (actor as { flags?: Record<string, { veils?: { stormlight?: unknown } }> }).flags;
   return flags?.[VEILED_PATHS_ID]?.veils?.stormlight === true;
+}
+
+/** Selon le réglage du monde, le drainage de ce personnage ne s'affiche pas du tout chez les joueurs. */
+export function hidesDrain(actor: unknown): boolean {
+  const mode = hideDrain();
+  return mode === 'all' || (mode === 'veiled' && isVeiled(actor));
 }
 
 /** Texte d'un message : des paragraphes, ou un titre suivi d'une liste. Texte brut, échappé au rendu. */
@@ -30,7 +37,7 @@ export function toHtml({ title, lines }: Body): string {
 
 /**
  * Poste un message. Avec `neutral` (un personnage voilé est concerné) : le joueur lit `neutral`, le MJ `full` ;
- * `neutral` à `null` : rien à dire aux joueurs, le message n'est que pour le MJ.
+ * `neutral` à `null` : rien à dire aux joueurs, le message n'est que pour le MJ (masqué aussi chez son auteur).
  */
 export async function post(
   data: { speaker: object },
@@ -44,6 +51,7 @@ export async function post(
         ? {
             content: toHtml(full),
             whisper: ChatMessage.getWhisperRecipients('GM').map((user) => user.id),
+            flags: { [MODULE_ID]: { hidden: true } },
           }
         : { content: toHtml(neutral), flags: { [MODULE_ID]: { gm: full } } };
   await ChatMessage.create({ ...data, ...message } as never);
@@ -65,8 +73,15 @@ export function asBody(value: unknown): Body | undefined {
 export function registerVeil(): void {
   Hooks.on(
     'renderChatMessageHTML' as never,
-    ((message: { flags: Record<string, { gm?: unknown } | undefined> }, html: HTMLElement) => {
-      if (!game.user?.isGM) return;
+    ((
+      message: { flags: Record<string, { gm?: unknown; hidden?: unknown } | undefined> },
+      html: HTMLElement,
+    ) => {
+      // Un joueur voit les chuchotements dont il est l'auteur : on les masque à l'écran.
+      if (!game.user?.isGM) {
+        if (message.flags[MODULE_ID]?.hidden === true) html.classList.add('csph-hidden');
+        return;
+      }
       const full = asBody(message.flags[MODULE_ID]?.gm);
       const content = full && html.querySelector('.message-content');
       if (full && content) content.innerHTML = toHtml(full);

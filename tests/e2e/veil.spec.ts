@@ -37,9 +37,10 @@ const shown = (page: Page): Promise<string[]> =>
     const messages = game.messages.filter(
       (m: any) => !m.flags['cosmere-rpg'] && !m.flags.core?.nue && m.visible,
     );
-    return Promise.all(
-      messages.map(async (m: any) => (await m.renderHTML()).textContent.replace(/\s+/g, ' ')),
-    );
+    const rendered = await Promise.all(messages.map((m: any) => m.renderHTML()));
+    return rendered
+      .filter((html: any) => !html.classList.contains('csph-hidden'))
+      .map((html: any) => html.textContent.replace(/\s+/g, ' '));
   });
 
 test.use({ extraModules: [VEILED_ID] });
@@ -84,6 +85,46 @@ test('personnage non voilé : messages inchangés', async ({ gm, player }) => {
   await expect.poll(async () => (await shown(player)).length).toBe(1);
   expect((await shown(player))[0]).toContain('breathes in Stormlight');
 });
+
+for (const [mode, veiled] of [
+  ['veiled', true],
+  ['all', false],
+] as const) {
+  test(`drainage caché (${mode}) : rien du personnage chez le joueur, complet au MJ`, async ({
+    gm,
+    player,
+    reglages,
+  }) => {
+    await reglages.poser('cosmere-stormlight-spheres.hideDrain', mode);
+    const hero = await setup(gm, veiled);
+    await expect
+      .poll(() => player.evaluate(async (uuid) => (await fromUuid(uuid)).items.size, hero.uuid))
+      .toBe(2);
+    await clickUse(player, hero.breathe);
+    await expect.poll(() => investiture(gm, hero.uuid)).toBe(3);
+    await expect.poll(async () => (await shown(gm)).length).toBe(1);
+    expect((await shown(gm))[0]).toContain('+3');
+
+    await gm.evaluate(async (uuid) => {
+      await (await fromUuid(uuid)).update({ 'system.resources.inv.value': 0 });
+    }, hero.uuid);
+    await gm.evaluate(
+      async ({ uuid, item }) => (await fromUuid(uuid)).createEmbeddedDocuments('Item', [item]),
+      { uuid: hero.uuid, item: sphere('broam', 1) },
+    );
+    await prepareCombat(gm);
+    await clickStartCombat(gm);
+    await expect.poll(async () => (await shown(gm)).length).toBe(2);
+    await settled(gm, player);
+    expect((await shown(gm))[1]).toContain(HERO);
+
+    // Chez le joueur : ni le Breathe (dont il est l'auteur) ni le personnage dans le récapitulatif.
+    const seen = await shown(player);
+    expect(seen.join()).not.toContain(HERO);
+    expect(seen).toHaveLength(mode === 'all' ? 0 : 1);
+    await expect(player.locator('#chat .chat-message:visible', { hasText: HERO })).toHaveCount(0);
+  });
+}
 
 test('refus et repos : ni l’avertissement ni le message ne nomment au joueur', async ({
   gm,

@@ -2,6 +2,13 @@
   "CSPH": {
     "Title": "Stormlight Spheres",
     "Setting": {
+      "HideDrain": {
+        "Name": "Hide sphere draining from players",
+        "Hint": "At the start of an encounter and with Breathe Stormlight, players read nothing about the characters concerned; the GM reads everything. \"Veiled\": Veiled Paths, Stormlight veil lowered.",
+        "Never": "Never",
+        "Veiled": "For veiled characters (Veiled Paths)",
+        "All": "For every character"
+      },
       "Rate": {
         "Name": "Stormlight rate",
         "Hint": "Investiture restored by each drained sphere. Five chips always give 1 point.",

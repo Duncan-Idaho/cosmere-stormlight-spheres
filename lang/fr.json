@@ -2,6 +2,13 @@
   "CSPH": {
     "Title": "Stormlight Spheres",
     "Setting": {
+      "HideDrain": {
+        "Name": "Drainage des sphères caché aux joueurs",
+        "Hint": "Au début de la rencontre et avec Breathe Stormlight, les joueurs ne lisent rien sur les personnages concernés ; le MJ lit tout. « Voilés » : Veiled Paths, voile Stormlight baissé.",
+        "Never": "Jamais",
+        "Veiled": "Pour les personnages voilés (Veiled Paths)",
+        "All": "Pour tous les personnages"
+      },
       "Rate": {
         "Name": "Taux de Stormlight",
         "Hint": "Investiture rendue par chaque sphère drainée. Cinq chips donnent toujours 1 point.",

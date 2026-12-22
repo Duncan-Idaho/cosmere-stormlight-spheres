@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { asBody, isVeiled, toHtml } from '../src/veil';
+import { asBody, hidesDrain, isVeiled, post, toHtml } from '../src/veil';
 
 const actor = (veils?: object) => ({
   flags: veils ? { 'cosmere-veiled-paths': { veils } } : {},
@@ -22,6 +22,35 @@ describe('voile Stormlight', () => {
     expect(isVeiled(actor({ stormlight: true }))).toBe(false);
     vi.stubGlobal('game', { modules: new Map() });
     expect(isVeiled(actor({ stormlight: true }))).toBe(false);
+  });
+});
+
+const withMode = (mode: string) =>
+  vi.stubGlobal('game', {
+    modules: new Map([['cosmere-veiled-paths', { active: true }]]),
+    settings: { get: () => mode },
+  });
+
+describe('drainage caché aux joueurs', () => {
+  const veiled = actor({ stormlight: true });
+  it('suit le réglage : personne, les voilés, ou tous', () => {
+    withMode('never');
+    expect([hidesDrain(veiled), hidesDrain(actor())]).toEqual([false, false]);
+    withMode('veiled');
+    expect([hidesDrain(veiled), hidesDrain(actor())]).toEqual([true, false]);
+    withMode('all');
+    expect([hidesDrain(veiled), hidesDrain(actor())]).toEqual([true, true]);
+  });
+  it('rien pour les joueurs : chuchoté au MJ et masqué chez son auteur', async () => {
+    const create = vi.fn();
+    vi.stubGlobal('ChatMessage', { create, getWhisperRecipients: () => [{ id: 'gm' }] });
+    await post({ speaker: {} }, { lines: ['a'] }, null);
+    expect(create).toHaveBeenCalledWith({
+      speaker: {},
+      content: '<p>a</p>',
+      whisper: ['gm'],
+      flags: { 'cosmere-stormlight-spheres': { hidden: true } },
+    });
   });
 });
 

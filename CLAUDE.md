@@ -112,42 +112,79 @@ jeu ; les bancs se servent d'objets fictifs.
 Ce qui servirait au-delà de ce module (Foundry, système, modules tiers) s'écrit dans une section « Pour le pilote » de
 l'état de l'issue en cours, ou d'une issue en `Backlog`.
 
-## Instance de test (`tests/e2e/lanceur/`)
+## Bancs
 
-Les bancs et les essais à la main se font dans une instance Foundry jetable, lancée par le lanceur de ce dépôt. Il
-installe les versions de `tests/e2e/lanceur/manifeste.json`, démarre Foundry sur un port libre de `127.0.0.1` et
-n'écrit jamais dans les données Foundry de la machine.
+Kit de banc copié tel quel dans `tests/e2e/kit/` (version dans `VERSION`, guide complet dans `BANCS.md`) ; on ne le modifie
+pas ici : un écart se signale dans « Pour le pilote », et une nouvelle copie arrive par une issue de ce dépôt.
 
-```
-pwsh -File tests/e2e/lanceur/instance.ps1 lancer -Nom <nom> -Module <worktree>\dist
-pwsh -File tests/e2e/lanceur/instance.ps1 arreter -Nom <nom>     # par pid ; supprimer pour effacer
-```
+`npm run test:e2e` construit le module et joue les essais Playwright, en MJ et en joueur, par le **service de bancs** du
+poste : il tient la file d'attente, lance une instance Foundry prête, la suit et la nettoie. Le banc ne lance jamais Foundry
+lui-même. Sans service ou sans jeton : « banc en jeu non disponible », et rien d'autre (pas de repli). Pas dans la CI.
+`npx playwright install chromium` au besoin. Environnement (jamais dans le dépôt) : `FOUNDRY_BANCS_JETON`, seul requis ;
+adresse `127.0.0.1:47300`, sauf `FOUNDRY_BANCS_URL` ou `FOUNDRY_BANCS_PORT`.
 
-Prérequis du poste (Windows, PowerShell 7), fournis hors de ce dépôt et réglés une fois pour l'utilisateur Windows :
+### Quand un essai e2e est justifié
+
+Seulement pour le **geste réel** (clic, glisser, menu, fiche) et ce que seul un vrai client Foundry montre (rendu, sockets
+entre MJ et joueur). La logique pure va dans **Vitest**.
+
+### Mise en place dans ce module
+
+- `playwright.config.ts` : un seul worker (un banc = un monde), reporter du kit, traces gardées en échec, canevas sur la
+  carte graphique (`launchOptions`). Deux projets, `sans-ae` puis `avec-ae` (étiquette `WITH_ENCOUNTERS`) : changer les
+  modules actifs recharge les pages, donc les essais avec Advanced Encounters sont joués ensemble. Un essai nouveau qui
+  l'active porte l'étiquette ; oubliée, il passe quand même, plus lentement.
+- `global-setup.ts` : `miseEnPlace` du kit. Un dossier lié prend la place du module de même identifiant installé dans
+  l'instance ; `checkLinks` (`seed.ts`) vérifie que ce sont bien les nôtres :
+  - `modules/handbook/`, doublure fictive du Handbook, sous son identifiant, que notre `module.json` exige : la monnaie
+    `dun`. L'instance a le vrai Handbook. L'action *Breathe Stormlight* fictive est dans `content.ts` ;
+  - Advanced Encounters, à la version visée : l'instance en a une autre. `dependances.ts` télécharge la release dans
+    `.cache/`, somme SHA256 vérifiée ; **version et somme s'y changent** quand il publie (et dans le manifeste du lanceur,
+    pour la recette).
+- `fixtures.ts` : une connexion MJ et une joueur **par worker**. `gm` et `player` sont leurs pages, avec les modules de
+  l'essai : `test.use({ extraModules: [...], shippedModule })` ; seules les pages dont la liste change sont rechargées.
+  Après chaque essai, aucune erreur de console ne doit venir de nos modules, dans chaque session ouverte.
+- `modules/approche/` : mécanismes à l'essai ; `approach.spec.ts` les éprouve avec notre module **désactivé**
+  (`shippedModule: false`), puisqu'il neutralise lui-même la règle : le comportement livré est couvert par
+  `breathe.spec.ts` et `journey.spec.ts` (parcours entier, valeur des sphères constante).
+- `modules/essais/` : attente du repos, toujours actif. `repos.mjs` y est la copie du kit (`tests/kit.test.ts` le vérifie).
+- `recette.spec.ts` : recette technique, par les personnages de `scenarios.ts`.
+
+### Remise à zéro et attentes
+
+- Les sessions restent ouvertes : un essai ne laisse rien. Acteurs et jetons portent `MARK` (`createActors` ; un jeton la
+  reprend du prototype de son acteur), que le kit supprime après l'essai, avec combats, messages et fenêtres. Un réglage se
+  change par `reglages.poser('module.cle', valeur)`, jamais par `game.settings.set`. L'état gardé en mémoire par un module
+  d'essai se remet à zéro **dans chaque page** (le kit ne le fait que chez le MJ) : voir `approach.spec.ts`.
+- **Jamais d'attente fixe** (`waitForTimeout`, `setTimeout`) : une assertion qui réessaie, ou, pour vérifier que « rien ne
+  se passe », `settled(page du geste, page qui observe)` (`foundry.ts`). Il suit les gestionnaires de hooks (kit) et les
+  demandes au serveur, car notre module et le système lancent des promesses sans les rendre aux hooks.
+- Un dialogue se ferme en s'animant : attendre qu'il ait disparu avant d'en ouvrir un pareil.
+- Une course que la lenteur cachait se corrige par une attente d'état, jamais par une pause.
+
+### Pendant le travail et avant la PR
+
+- Pendant le travail : `npm run build`, puis un sous-ensemble (`npx playwright test --grep "<motif>"`, `--project sans-ae`).
+- Avant la PR : le banc complet (environ 2 min, plus l'attente d'une place), en arrière-plan.
+- Suivi, avec l'en-tête `Authorization: Bearer <jeton>` : `GET /suivi/encours`, `/suivi/<nom>`, `/suivi/termines`, `/etat`.
+- Échec : `npx playwright show-trace test-results/<essai>/trace.zip`.
+
+## Recette de l'humain (`npm run recette`)
+
+Ouvre, avec les personnages de `scenarios.ts`, un monde que l'humain essaie à la main : instance `csph-recette`, jamais
+effacée, état gardé d'une ouverture à l'autre ; `npm run recette:stop` l'arrête. Le service de bancs efface ses instances :
+la recette garde donc la sienne, par le lanceur de `tests/e2e/lanceur/` (`instance.ts`), qui ne sert plus qu'à elle. Un
+scénario nouveau s'ajoute à la recette et à `recette.spec.ts`, et passe au banc avant d'être proposé à l'humain.
+
+Le lanceur installe les versions de son `manifeste.json`, démarre Foundry sur un port libre de `127.0.0.1` et n'écrit jamais
+dans les données Foundry de la machine. C'est une copie : on ne la modifie pas ici, sauf la version d'Advanced Encounters du
+manifeste ; un défaut se signale dans « Pour le pilote ». Prérequis du poste (Windows, PowerShell 7), réglés une fois :
 
 - `FOUNDRY_TEST_ROOT` : racine des instances (défaut `%LOCALAPPDATA%\foundry-test`), avec la copie de Foundry
   (`foundry/v<génération>/resources/app`) et la licence signée. À la première activation seulement,
-  `FOUNDRY_LICENSE_KEY` dans un fichier env ignoré par Git, donné par `-Secrets` (bancs : `FOUNDRY_SECRETS_FILE`) ; une
-  session ne lit jamais ce fichier.
+  `FOUNDRY_LICENSE_KEY` dans un fichier env ignoré par Git, donné par `FOUNDRY_SECRETS_FILE` ; une session ne lit jamais ce
+  fichier.
 - `FOUNDRY_TEST_PROTECTED` : dossiers de la machine où rien ne doit être écrit, séparés par « ; ».
-
-Les fichiers du lanceur sont une copie : on ne les modifie pas ici (une nouvelle copie arrive par une issue de ce
-dépôt) ; un défaut se signale dans « Pour le pilote ».
-
-## Banc e2e (`tests/e2e/`)
-
-`npm run test:e2e` : construit le module, lance une instance neuve et joue les essais Playwright, en MJ et en joueur. Sur
-le poste seulement, pas dans la CI. `npx playwright install chromium` au besoin.
-
-- `modules/handbook/` : doublure fictive du Handbook, sous son identifiant, que notre `module.json` exige : la monnaie
-  `dun`. L'action *Breathe Stormlight* fictive est dans `content.ts`. `modules/approche/` : mécanismes à l'essai ; `approach.spec.ts` les éprouve avec notre module
-  **désactivé** (`shippedModule: false`), puisqu'il neutralise lui-même la règle : le comportement livré est couvert par
-  `breathe.spec.ts` et `journey.spec.ts` (parcours entier, valeur des sphères constante).
-- `test.use({ extraModules: [...] })` choisit les modules actifs, dont Advanced Encounters.
-- `recette.spec.ts` : recette technique, par les personnages de `scenarios.ts`. `npm run recette` ouvre le **même** monde pour
-  l'humain (instance `csph-recette`, jamais effacée, état gardé d'une ouverture à l'autre ; `npm run recette:stop`
-  l'arrête). Un scénario nouveau s'ajoute aux deux, et passe au banc avant d'être proposé à l'humain.
-- `E2E_KEEP=1` laisse l'instance en marche ; `E2E_URL=<adresse>` la reprend sans la refaire.
 
 ## Développement
 
@@ -157,7 +194,7 @@ npm run build      # le module, dans dist/
 npm run typecheck
 npm run lint       # npm run format pour corriger
 npm test
-npm run test:e2e   # sur le poste seulement
+npm run test:e2e   # sur le poste seulement, par le service de bancs
 npm run recette    # monde d'essai de l'humain, sur le poste seulement
 ```
 

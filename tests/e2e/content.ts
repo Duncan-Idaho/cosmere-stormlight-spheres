@@ -19,6 +19,8 @@ export const MARK = { world: { banc: 'essai' } };
 export const WORLD = 'essai';
 export const GM = 'Gamemaster';
 export const PLAYER = 'Joueur e2e';
+/** Un second joueur, jamais connecté : il possède les personnages voisins. */
+export const NEIGHBOUR = 'Voisin e2e';
 export const HERO = 'Test Wanderer';
 export const ALLY = 'Second Wanderer';
 export const FOE = 'Test Moth';

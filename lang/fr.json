@@ -4,10 +4,10 @@
     "Setting": {
       "HideDrain": {
         "Name": "Drainage des sphères caché aux joueurs",
-        "Hint": "Au début de la rencontre et avec Breathe Stormlight, les joueurs ne lisent rien sur les personnages concernés ; le MJ lit tout. « Voilés » : Veiled Paths, voile Stormlight baissé.",
+        "Hint": "Au début de la rencontre et avec Breathe Stormlight, les joueurs concernés ne lisent que l'investiture gagnée : rien sur les sphères ni la Stormlight. Le MJ lit tout. Un joueur qui possède un personnage au voile Stormlight baissé (Veiled Paths) est toujours concerné, même avec « Jamais », et quel que soit le personnage dont parle le message.",
         "Never": "Jamais",
-        "Veiled": "Pour les personnages voilés (Veiled Paths)",
-        "All": "Pour tous les personnages"
+        "Veiled": "Aux joueurs qui ont un personnage voilé (Veiled Paths)",
+        "All": "À tous les joueurs"
       },
       "Rate": {
         "Name": "Taux de Stormlight",
@@ -89,11 +89,17 @@
       "FilledSurprised": "{name} : surpris, de {from} à 1 (+{points}).",
       "PartialSurprised": "{name} : surpris, part de {from} ; pas assez de sphères chargées pour atteindre 1 (+{points})."
     },
-    "Veiled": {
-      "Title": "Sphères",
-      "Dun": "Des sphères de {name} sont devenues dun.",
+    "NoSpheres": {
+      "Title": "Investiture",
       "Encounter": "Début de la rencontre",
-      "Rested": "{name} a fini de se reposer.",
+      "Breathe": "{name} recharge son investiture : +{points} ({value}/{max}).",
+      "Filled": "{name} : investiture remplie (+{points}).",
+      "Partial": "{name} : investiture remplie en partie, +{points} sur {missing}.",
+      "FilledSurprised": "{name} : surpris, de {from} à 1 (+{points}).",
+      "PartialSurprised": "{name} : surpris, reste sous 1 (part de {from}, +{points}).",
+      "Surprised": "Surpris, déjà à 1 ou plus (inchangé) : {names}.",
+      "Full": "Investiture déjà pleine : {names}.",
+      "Empowered": "Empowered : {names}.",
       "NothingHappens": "Rien ne se passe."
     }
   }

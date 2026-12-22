@@ -1,4 +1,6 @@
 import { describe, expect, it } from 'vitest';
+import en from '../lang/en.json';
+import fr from '../lang/fr.json';
 import { startPlan, summary, type Line, type Report } from '../src/encounter';
 import { losesAt } from '../src/rest';
 import { escapeHtml } from '../src/text';
@@ -17,7 +19,7 @@ const report = (part: Partial<Report>): Report => ({
   ...part,
 });
 
-/** Le récapitulatif sans personnage voilé, en HTML. */
+/** Le récapitulatif complet, en HTML. */
 const summaryHtml = (
   lines: Line[],
   surprised: string[],
@@ -25,9 +27,8 @@ const summaryHtml = (
   empowered: string[] = [],
   full: string[] = [],
 ) => {
-  const all = report({ lines, surprised, empowered, full });
-  const body = summary(all, all, [], translate).full;
-  return body && toHtml(body);
+  const texts = summary(report({ lines, surprised, empowered, full }), translate);
+  return texts && toHtml(texts.full);
 };
 
 describe('récapitulatif de début de rencontre', () => {
@@ -74,40 +75,41 @@ describe('récapitulatif de début de rencontre', () => {
   });
 });
 
-describe('récapitulatif avec un personnage voilé', () => {
-  const line = (name: string, mark: number): Line => ({
+describe('récapitulatif sans sphères', () => {
+  /** Traduit avec les vrais textes. */
+  const real = (texts: object) => (key: string, data?: Record<string, string>) => {
+    const text = key.split('.').reduce((o, k) => (o as Record<string, never>)[k]!, texts) as never;
+    return (text as string).replace(/\{(\w+)\}/g, (_, name: string) => data![name]!);
+  };
+  const line = (name: string, points: number, surprisedFrom?: number): Line => ({
     name,
-    points: mark,
+    points,
     missing: 3,
-    lost: 0,
-    unknown: 0,
-    counts: { ...none, mark },
+    lost: 2,
+    unknown: 1,
+    counts: { mark: points, broam: 0, chip: 0 },
+    surprisedFrom,
   });
-  const hidden = line('Voilé', 2);
-  const other = line('Autre', 3);
+  const everything = report({
+    lines: [line('A', 3), line('B', 1), line('C', 3, 0), line('D', 0, 0)],
+    surprised: ['E (1)'],
+    empowered: ['F'],
+    full: ['G'],
+  });
 
-  it('garde tout au MJ ; les joueurs lisent les autres et les seules sphères devenues dun', () => {
-    const { full, neutral } = summary(
-      report({ lines: [hidden, other], full: ['Plein voilé'] }),
-      report({ lines: [other] }),
-      [hidden],
-      t,
-    );
-    expect(full!.title).toBe('CSPH.Encounter.Title');
-    expect(full!.lines).toHaveLength(3);
-    expect(neutral!.title).toBe('CSPH.Veiled.Encounter');
-    expect(neutral!.lines).toHaveLength(2);
-    expect(neutral!.lines[1]).toContain('CSPH.Veiled.Dun');
-    expect(neutral!.lines.join()).not.toContain('Plein voilé');
-  });
-  it('ne dit rien aux joueurs quand aucune sphère ne change', () => {
-    const { full, neutral } = summary(report({ surprised: ['Voilé (1)'] }), report({}), [], t);
-    expect(full).not.toBeNull();
-    expect(neutral).toBeNull();
-  });
-  it('reste inchangé sans personnage voilé', () => {
-    const all = report({ lines: [other] });
-    expect(summary(all, all, [], t).neutral).toBeUndefined();
+  it.each([
+    ['en', en, /sphere|stormlight|\blit\b|\bdun\b/i],
+    ['fr', fr, /sph[èe]re|stormlight|lumière|chargée|\bdun\b/i],
+  ])('dit l’investiture de chacun, sans un mot sur les sphères (%s)', (_, texts, secret) => {
+    const { full, safe } = summary(everything, real(texts))!;
+    expect(safe.lines).toHaveLength(full.lines.length);
+    expect(toHtml(full)).toMatch(secret);
+    expect(toHtml(safe)).not.toMatch(secret);
+    for (const name of 'ABCDEFG')
+      expect(safe.lines.join('\n')).toMatch(new RegExp(`\\b${name}\\b`));
+    // Tous les textes destinés aux joueurs, signature et Breathe Stormlight compris.
+    expect(Object.values(texts.CSPH.NoSpheres).join('\n')).not.toMatch(secret);
+    expect(texts.CSPH.Rest.EmpoweredRemoved).not.toMatch(secret);
   });
 });
 

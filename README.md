@@ -35,19 +35,30 @@ Then enable the module in your world, along with the Stormlight Handbook module.
 Only player characters are tracked: adversaries keep their free refill. There is no setting to loosen the tracking: if
 you do not want it, do not enable the module.
 
-## With Veiled Paths
-
-With [Cosmere Veiled Paths](https://github.com/Duncan-Idaho/cosmere-veiled-paths), this module's chat messages and
-warnings do not name Stormlight or Investiture to players about a character whose Stormlight veil is lowered. Players
-read a neutral text (some spheres have gone dun, the character has finished resting), or nothing; the GM reads the full
-text.
-
 ## Hiding sphere draining (world setting)
 
-**Hide sphere draining from players**: never (default), for veiled characters only (Veiled Paths), or for every
-character. For the characters concerned, players read nothing about the draining at the start of an encounter or with
-Breathe Stormlight; the GM reads the full text. The system's own action card and the state of the spheres on the sheet
-do not change.
+At the start of an encounter and with Breathe Stormlight, the chat message says how much Investiture was restored and
+which spheres were drained. **Hide sphere draining from players** chooses who reads the second part:
+
+| Choice | Who reads only the Investiture |
+| --- | --- |
+| **Never** (default) | players with a veiled character (see below); nobody without Veiled Paths |
+| **From players with a veiled character** | the same |
+| **From every player** | every player |
+
+That shorter text names neither spheres nor Stormlight, for instance "X recharges investiture: +4 (5/5).". The GM always
+reads everything. The system's own action card and the state of the spheres on the sheet do not change.
+
+### With Veiled Paths
+
+With [Cosmere Veiled Paths](https://github.com/Duncan-Idaho/cosmere-veiled-paths), a player with a veiled character is one
+who owns at least one character whose Stormlight veil is lowered. That player reads only the Investiture whichever
+character the message is about, even a neighbour whose veil is raised, and whatever the setting: this is why "Never" and
+the second choice have the same effect. The warning shown when Breathe Stormlight is refused is neutral for them too.
+
+This hides text on screen, it is not a lock: the full text is stored with the message, so a player who digs into the
+browser console can read it. Who may read a message is decided when it is posted: changing the setting or raising a veil
+later does not reveal older messages.
 
 ## Stormlight loss (world settings, both optional)
 

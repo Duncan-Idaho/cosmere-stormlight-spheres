@@ -3,7 +3,8 @@ import { MODULE_ID } from './constants';
 import { investitureOf, refillActor } from './spheres/actor';
 import type { Size } from './spheres/core';
 import { resetAtStart } from './settings';
-import { hidesDrain, isVeiled, moduleSpeaker, post, type Body } from './veil';
+import { t } from './text';
+import { post, type Body } from './veil';
 
 /**
  * Investiture de départ d'un personnage (ni Empowered, ni exclu) : d'où l'on part (`from`) et jusqu'où
@@ -77,29 +78,32 @@ function describe({ lines, surprised, empowered, full }: Report, t: Translate): 
   return items;
 }
 
-/**
- * Le message récapitulatif : `full` pour tous, sauf si des personnages voilés y figurent (`veiled`) ; les joueurs
- * lisent alors `neutral`, sans Stormlight ni investiture : les autres personnages (`open`) et, des voilés, les
- * seules sphères devenues dun. Un personnage au drainage caché n'est que dans `all`. `neutral` à `null` : rien pour les joueurs. `full` à `null` : rien à dire.
- */
-export function summary(
-  all: Report,
-  open: Report,
-  veiled: Line[],
-  t: Translate,
-): { full: Body | null; neutral?: Body | null } {
-  const lines = describe(all, t);
-  if (!lines.length) return { full: null };
-  const full = { title: t('CSPH.Encounter.Title'), lines };
-  const count = (r: Report) =>
-    r.lines.length + r.surprised.length + r.empowered.length + r.full.length;
-  if (count(all) === count(open)) return { full };
-  const dun = veiled
-    .filter(({ counts }) => counts.mark || counts.broam || counts.chip)
-    .map(({ name }) => t('CSPH.Veiled.Dun', { name }));
-  const seen = [...describe(open, t), ...dun];
-  const neutral = seen.length ? { title: t('CSPH.Veiled.Encounter'), lines: seen } : null;
-  return { full, neutral };
+/** Les mêmes personnages, sans un mot sur les sphères : l'investiture seulement. */
+function describeSafe({ lines, surprised, empowered, full }: Report, t: Translate): string[] {
+  const items = lines.map((line) => {
+    const key = line.points >= line.missing ? 'Filled' : 'Partial';
+    return t(`CSPH.NoSpheres.${key}${line.surprisedFrom === undefined ? '' : 'Surprised'}`, {
+      from: String(line.surprisedFrom ?? ''),
+      name: line.name,
+      points: String(line.points),
+      missing: String(line.missing),
+    });
+  });
+  const groups = { Surprised: surprised, Full: full, Empowered: empowered };
+  for (const [key, names] of Object.entries(groups)) {
+    if (names.length) items.push(t(`CSPH.NoSpheres.${key}`, { names: names.join(', ') }));
+  }
+  return items;
+}
+
+/** Le message récapitulatif : texte complet et texte sans sphères ; `null` : rien à dire. */
+export function summary(report: Report, t: Translate): { full: Body; safe: Body } | null {
+  const lines = describe(report, t);
+  if (!lines.length) return null;
+  return {
+    full: { title: t('CSPH.Encounter.Title'), lines },
+    safe: { title: t('CSPH.NoSpheres.Encounter'), lines: describeSafe(report, t) },
+  };
 }
 
 /** L'acteur tel que le module le lit (le système n'est pas typé ici). */
@@ -112,10 +116,8 @@ type Hero = Actor & {
 
 /** Remplit les personnages joueurs de la rencontre, un par acteur, hors surpris. */
 export async function fillEncounter(combat: Combat): Promise<void> {
-  const all = emptyReport();
-  const open = emptyReport();
-  const hidden: Line[] = [];
-  let veiled = false;
+  const report = emptyReport();
+  const concerned: Actor[] = [];
   const seen = new Set<string>();
   for (const combatant of combat.combatants) {
     const actor = combatant.actor as Hero | null;
@@ -123,17 +125,10 @@ export async function fillEncounter(combat: Combat): Promise<void> {
     const id = actor.isToken ? (actor.baseActor?.id ?? actor.id!) : actor.id!;
     if (seen.has(id)) continue;
     seen.add(id);
-    const isHidden = isVeiled(actor);
-    // Drainage caché : le personnage n'est cité que dans le texte du MJ.
-    const muted = hidesDrain(actor);
-    const note = (list: 'surprised' | 'empowered' | 'full', name: string) => {
-      all[list].push(name);
-      if (isHidden) veiled = true;
-      if (!isHidden && !muted) open[list].push(name);
-    };
+    concerned.push(actor);
     // Empowered : l'investiture remonte sans sphère (Advanced Encounters) ; ce module ne draine pas.
     if (actor.statuses.has('empowered')) {
-      note('empowered', actor.name);
+      report.empowered.push(actor.name);
       continue;
     }
     const isSurprised = actor.statuses.has('surprised');
@@ -142,13 +137,13 @@ export async function fillEncounter(combat: Combat): Promise<void> {
     const { from, goal } = startPlan(start, inv.max.value, isSurprised, resetAtStart());
     // Rien à remplir et rien à remettre à 0 : un surpris déjà à 1 ou plus reste où il est.
     if (from >= goal && from === start) {
-      if (isSurprised) note('surprised', `${actor.name} (${start})`);
+      if (isSurprised) report.surprised.push(`${actor.name} (${start})`);
       // Sans investiture (personnage non radiant), rien à dire.
-      else if (inv.max.value > 0) note('full', actor.name);
+      else if (inv.max.value > 0) report.full.push(actor.name);
       continue;
     }
     const r = await refillActor(actor, goal, from);
-    const line = {
+    report.lines.push({
       name: actor.name,
       points: r.points,
       missing: r.missing,
@@ -156,17 +151,17 @@ export async function fillEncounter(combat: Combat): Promise<void> {
       lost: r.lost,
       unknown: r.unknown.length,
       surprisedFrom: isSurprised ? start : undefined,
-    };
-    all.lines.push(line);
-    if (isHidden) veiled = true;
-    if (muted) continue;
-    if (isHidden) hidden.push(line);
-    else open.lines.push(line);
+    });
   }
-  const { full, neutral } = summary(all, open, hidden, (key, data) =>
+  const texts = summary(report, (key, data) =>
     data ? game.i18n!.format(key, data) : game.i18n!.localize(key),
   );
-  if (full) await post({ speaker: moduleSpeaker(veiled) }, full, neutral);
+  if (!texts) return;
+  await post(
+    { speaker: { alias: t('Title') }, body: texts.full },
+    { speaker: { alias: t('NoSpheres.Title') }, body: texts.safe },
+    concerned,
+  );
 }
 
 /** `combatStart` part une fois, chez le client qui lance la rencontre : seul le MJ y agit. */

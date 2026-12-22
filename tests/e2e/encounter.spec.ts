@@ -178,20 +178,22 @@ for (const withEncounters of [false, true]) {
         await prepareCombat(gm);
         await clickStartCombat(gm);
         await expect.poll(() => investiture(gm, hero.uuid)).toBe(MAX_INVESTITURE);
-        const state = await gm.evaluate(
-          ({ ally, hero }) => {
-            const dun = (a: any) =>
-              a.items
-                .filter((i: any) => i.system.price?.currency === 'dun')
-                .reduce((n: number, i: any) => n + i.system.quantity, 0);
-            const a = game.actors.getName(ally);
-            const h = game.actors.getName(hero);
-            return { ally: a.system.resources.inv.value, allyDun: dun(a), heroDun: dun(h) };
-          },
-          { ally: ALLY, hero: HERO },
-        );
+        const state = () =>
+          gm.evaluate(
+            ({ ally, hero }) => {
+              const dun = (a: any) =>
+                a.items
+                  .filter((i: any) => i.system.price?.currency === 'dun')
+                  .reduce((n: number, i: any) => n + i.system.quantity, 0);
+              const a = game.actors.getName(ally);
+              const h = game.actors.getName(hero);
+              return { ally: a.system.resources.inv.value, allyDun: dun(a), heroDun: dun(h) };
+            },
+            { ally: ALLY, hero: HERO },
+          );
         // 7 marks drainés pour le non surpris (pas 4) ; 1 pour le surpris (4 → 0 → 1).
-        expect(state).toEqual({ ally: 1, allyDun: 1, heroDun: 7 });
+        // Les personnages sont traités l'un après l'autre : l'allié peut suivre le héros.
+        await expect.poll(state).toEqual({ ally: 1, allyDun: 1, heroDun: 7 });
       });
 
       for (const reset of [false, true])

@@ -63,7 +63,7 @@ test('Décharge : jetons choisis, annulation, groupe, Breathe Stormlight, highst
   // Un jeton choisi : seul son personnage est visé ; toute taille, inconnue comprise ; les piles se regroupent.
   await tool(gm).click();
   const dialog = gm.locator('dialog .csph-discharge');
-  await expect(dialog).toContainText(`${HERO} — 5 charged`);
+  await expect(dialog).toContainText(`${HERO} — 5 lit`);
   await expect(dialog).not.toContainText(ALLY);
   await gm
     .locator('dialog')
@@ -89,7 +89,7 @@ test('Décharge : jetons choisis, annulation, groupe, Breathe Stormlight, highst
   await gm.evaluate(() => void ui.notifications.clear());
   await tool(gm).click();
   await expect(
-    gm.locator('#notifications .notification.warning').filter({ hasText: 'no charged sphere' }),
+    gm.locator('#notifications .notification.warning').filter({ hasText: 'no lit sphere' }),
   ).toBeVisible();
   await expect(dialog).toHaveCount(0);
   await expect(gm.locator('#chat .message')).toHaveCount(count);
@@ -97,7 +97,7 @@ test('Décharge : jetons choisis, annulation, groupe, Breathe Stormlight, highst
   // Breathe Stormlight est refusée ; après une highstorm, elle marche de nouveau.
   await clickUse(player, hero.breathe);
   await expect(
-    player.locator('#notifications .notification.warning').filter({ hasText: 'No charged sphere' }),
+    player.locator('#notifications .notification.warning').filter({ hasText: 'No lit sphere' }),
   ).toBeVisible();
   expect(await cards(gm, hero.breathe)).toBe(0);
   expect(await investiture(gm, hero.uuid)).toBe(3);

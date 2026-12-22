@@ -50,7 +50,7 @@ for (const who of ['gm', 'player'] as const) {
     // L'état se lit en texte sur chaque pile.
     await expect(rows.locator('.csph-state')).toHaveCount(3);
     await expect(rows.locator('.csph-state[data-state="dun"]')).toHaveText(/Dun/);
-    await expect(rows.locator('.csph-state[data-state="charged"]').first()).toHaveText(/Charged/);
+    await expect(rows.locator('.csph-state[data-state="charged"]').first()).toHaveText(/Lit/);
 
     // Une partie : 3 des 5 marks chargés passent dun et rejoignent la pile dun.
     const charged = rows

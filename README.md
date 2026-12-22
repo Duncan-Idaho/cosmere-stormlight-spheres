@@ -1,7 +1,7 @@
 # Cosmere Stormlight Spheres
 
 A Foundry VTT module for the [Cosmere RPG](https://github.com/the-metalworks/cosmere-rpg) system: it tracks which
-spheres are infused and which are dun, so that the table does not have to.
+spheres are lit and which are dun, so that the table does not have to.
 
 > [!WARNING]
 > **AI notice:** this module is written by an AI (Claude), under human direction.
@@ -18,16 +18,16 @@ Then enable the module in your world, along with the Stormlight Handbook module.
 
 ## What it does
 
-- **Breathe Stormlight** drains the character's infused spheres and restores Investiture. If there are not enough
+- **Breathe Stormlight** drains the character's lit spheres and restores Investiture. If there are not enough
   spheres, the refill is partial. The result is announced in the chat, with any Stormlight lost.
 - **Starting an encounter** does the same for every player character in it, at no action cost. A surprised character
   starts with 1 Investiture, as the rules say: raised to 1 by draining if lower, never lowered. The chat message names
   who was refilled with the spheres drained, who was already full, and surprised characters with their starting value.
   An Empowered character is not drained either: their Investiture is refilled without spending spheres, by Cosmere
   Advanced Encounters when it is active. The chat message names them too.
-- **Highstorm:** a GM button (cloud icon, in the token controls) infuses the spheres of the party, or of the selected
+- **Highstorm:** a GM button (cloud icon, in the token controls) lights the spheres of the party, or of the selected
   tokens.
-- **Discharge:** its mirror (moon icon, in the token controls) makes the charged spheres of the same characters dun,
+- **Make spheres dun:** its mirror (moon icon, in the token controls) makes the lit spheres of the same characters dun,
   after a confirmation: for the Weeping, a long stay in Shadesmar or any long time without a highstorm. Nothing runs
   out on its own.
 - **Equipment:** the state of each pile is visible; all or part of a pile can be switched, and identical piles merge.

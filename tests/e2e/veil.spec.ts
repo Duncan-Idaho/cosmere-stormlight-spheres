@@ -100,7 +100,10 @@ test('refus et repos : ni l’avertissement ni le message ne nomment au joueur',
     /Nothing happens\./,
   );
 
-  await player.evaluate(async (uuid) => (await fromUuid(uuid)).longRest({ dialog: false }), hero.uuid);
+  await player.evaluate(
+    async (uuid) => (await fromUuid(uuid)).longRest({ dialog: false }),
+    hero.uuid,
+  );
   await expect.poll(async () => (await shown(player)).length).toBe(1);
   await expect.poll(async () => (await shown(gm)).length).toBe(1);
   expect((await shown(player))[0]).not.toMatch(/Empowered|Stormlight|investiture/i);

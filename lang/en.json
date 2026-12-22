@@ -28,40 +28,40 @@
       "Result": "{name} breathes in Stormlight: +{points} investiture ({value}/{max}).",
       "Drained": "Spheres drained: {marks} mark(s), {broams} broam(s), {chips} chip(s).",
       "Lost": "{lost} point(s) of Stormlight lost: a sphere is drained whole.",
-      "Partial": "Partial recharge: not enough charged spheres to fill the investiture.",
-      "Unknown": "Spheres of unknown size left charged: {names}.",
+      "Partial": "Partial refill: not enough lit spheres to fill the investiture.",
+      "Unknown": "Spheres of unknown size left lit: {names}.",
       "Full": "Investiture is already full: Breathe Stormlight cancelled.",
-      "Nothing": "No charged sphere to drain: Breathe Stormlight cancelled.",
-      "NotEnough": "Not enough charged spheres for 1 investiture (it takes 5 chips): Breathe Stormlight cancelled."
+      "Nothing": "No lit sphere to drain: Breathe Stormlight cancelled.",
+      "NotEnough": "Not enough lit spheres for 1 investiture (it takes 5 chips): Breathe Stormlight cancelled."
     },
     "Highstorm": {
-      "Tool": "Highstorm: recharge spheres",
+      "Tool": "Highstorm: light spheres",
       "Title": "Highstorm",
-      "Confirm": "Recharge the dun spheres of these characters? Investiture does not change.",
+      "Confirm": "Light the dun spheres of these characters? Investiture does not change.",
       "Count": "{count} dun",
-      "Apply": "Recharge",
+      "Apply": "Light",
       "Cancel": "Cancel",
-      "Done": "Spheres recharged: {names}.",
-      "NoTarget": "Highstorm: no player character to recharge.",
-      "Nothing": "Highstorm: no dun sphere to recharge."
+      "Done": "Spheres lit: {names}.",
+      "NoTarget": "Highstorm: no player character targeted.",
+      "Nothing": "Highstorm: no dun sphere to light."
     },
     "Discharge": {
-      "Tool": "Discharge spheres",
-      "Title": "Spheres discharged",
-      "Confirm": "Make the charged spheres of these characters dun? Investiture does not change.",
-      "Count": "{count} charged",
-      "Apply": "Discharge",
+      "Tool": "Make spheres dun",
+      "Title": "Spheres made dun",
+      "Confirm": "Make the lit spheres of these characters dun? Investiture does not change.",
+      "Count": "{count} lit",
+      "Apply": "Make dun",
       "Cancel": "Cancel",
       "Done": "Spheres now dun: {names}.",
-      "NoTarget": "Discharge: no player character targeted.",
-      "Nothing": "Discharge: no charged sphere to drain."
+      "NoTarget": "Make spheres dun: no player character targeted.",
+      "Nothing": "Make spheres dun: no lit sphere to drain."
     },
     "Sheet": {
-      "Charged": "Charged",
+      "Charged": "Lit",
       "Dun": "Dun",
-      "Recharge": "Recharge (make charged)",
+      "Recharge": "Make lit",
       "Discharge": "Make dun",
-      "RechargeTitle": "Recharge spheres",
+      "RechargeTitle": "Make spheres lit",
       "DischargeTitle": "Make spheres dun",
       "Count": "How many spheres (1 to {max})?",
       "Apply": "Apply"
@@ -72,7 +72,7 @@
     "Encounter": {
       "Title": "Stormlight at the start of the encounter",
       "Filled": "{name}: investiture filled (+{points}).",
-      "Partial": "{name}: partly filled, +{points} of {missing} (not enough charged spheres).",
+      "Partial": "{name}: partly filled, +{points} of {missing} (not enough lit spheres).",
       "Lost": "({lost} point(s) of Stormlight lost.)",
       "Unknown": "({count} pile(s) of unknown size left untouched.)",
       "Surprised": "Surprised, already at 1 or more (kept): {names}.",
@@ -80,7 +80,7 @@
       "Drained": "Spheres drained: {marks} mark(s), {broams} broam(s), {chips} chip(s).",
       "Full": "Investiture already full, no sphere drained: {names}.",
       "FilledSurprised": "{name}: surprised, from {from} to 1 (+{points}).",
-      "PartialSurprised": "{name}: surprised, from {from}; not enough charged spheres to reach 1 (+{points})."
+      "PartialSurprised": "{name}: surprised, from {from}; not enough lit spheres to reach 1 (+{points})."
     },
     "Veiled": {
       "Title": "Spheres",

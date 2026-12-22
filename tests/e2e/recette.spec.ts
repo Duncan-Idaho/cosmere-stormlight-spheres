@@ -116,7 +116,7 @@ for (const who of ['gm', 'player'] as const) {
         await expect.poll(() => page.evaluate(() => game.actors.size)).toBe(SCENARIOS.length + 1);
 
         await test.step(EMPTY.name, async () => {
-          await breatheRefused(page, gm, EMPTY, /no charged sphere/i);
+          await breatheRefused(page, gm, EMPTY, /no lit sphere/i);
           await powerRefused(page, gm, EMPTY.name);
         });
 
@@ -137,20 +137,18 @@ for (const who of ['gm', 'player'] as const) {
           await expect.poll(async () => (await chat(gm)).at(-1)).toContain(PARTIAL.name);
         });
 
-        await test.step(ALL_DUN.name, () =>
-          breatheRefused(page, gm, ALL_DUN, /no charged sphere/i),
-        );
+        await test.step(ALL_DUN.name, () => breatheRefused(page, gm, ALL_DUN, /no lit sphere/i));
 
         await test.step(ONE_MARK.name, async () => {
           await breathe(page, ONE_MARK.name);
           await expect
             .poll(() => read(gm, ONE_MARK.name))
             .toEqual({ investiture: 2, spheres: { 'dun:mark': 1 } });
-          await expect.poll(async () => (await chat(gm)).at(-1)).toMatch(/partial recharge/i);
+          await expect.poll(async () => (await chat(gm)).at(-1)).toMatch(/partial refill/i);
         });
 
         await test.step(FOUR_CHIPS.name, () =>
-          breatheRefused(page, gm, FOUR_CHIPS, /not enough charged spheres/i),
+          breatheRefused(page, gm, FOUR_CHIPS, /not enough lit spheres/i),
         );
         await test.step(FULL.name, () => breatheRefused(page, gm, FULL, /already full/i));
 
@@ -178,7 +176,7 @@ for (const who of ['gm', 'player'] as const) {
           await expect.poll(async () => (await chat(gm)).at(-1)).toContain(TO_DRAIN.name);
           const count = await messages(gm);
           await breathe(page, TO_DRAIN.name);
-          await warning(page, /no charged sphere/i);
+          await warning(page, /no lit sphere/i);
           expect(await messages(gm)).toBe(count);
 
           await partyTool(gm, 'highstorm', 'yes');

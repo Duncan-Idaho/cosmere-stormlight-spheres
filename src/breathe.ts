@@ -2,7 +2,8 @@
 // La règle d'origine (investiture au maximum) est neutralisée à `setup` ; le drainage se fait après la carte de chat.
 import { MODULE_ID } from './constants';
 import { previewRefill, refillActor } from './spheres/actor';
-import { escapeHtml, t } from './text';
+import { t } from './text';
+import { isVeiled, post } from './veil';
 
 const BREATHE_ID = 'breathe-stormlight';
 
@@ -24,20 +25,15 @@ async function onUse(item: UsedItem, options: UseOptions): Promise<void> {
   const actor = options.actor!;
   const r = await refillActor(actor);
   const lines = [
-    `<p>${escapeHtml(t('Breathe.Result', { name: actor.name, points: r.points, value: r.value, max: r.max }))}</p>`,
-    `<p>${escapeHtml(
-      t('Breathe.Drained', { marks: r.counts.mark, broams: r.counts.broam, chips: r.counts.chip }),
-    )}</p>`,
+    t('Breathe.Result', { name: actor.name, points: r.points, value: r.value, max: r.max }),
+    t('Breathe.Drained', { marks: r.counts.mark, broams: r.counts.broam, chips: r.counts.chip }),
   ];
-  if (r.lost) lines.push(`<p>${escapeHtml(t('Breathe.Lost', { lost: r.lost }))}</p>`);
-  if (r.points < r.missing) lines.push(`<p>${escapeHtml(t('Breathe.Partial'))}</p>`);
-  if (r.unknown.length) {
-    lines.push(`<p>${escapeHtml(t('Breathe.Unknown', { names: r.unknown.join(', ') }))}</p>`);
-  }
-  await ChatMessage.create({
-    speaker: ChatMessage.getSpeaker({ actor }),
-    content: lines.join(''),
-  } as never);
+  if (r.lost) lines.push(t('Breathe.Lost', { lost: r.lost }));
+  if (r.points < r.missing) lines.push(t('Breathe.Partial'));
+  if (r.unknown.length) lines.push(t('Breathe.Unknown', { names: r.unknown.join(', ') }));
+  // Voilé : le joueur apprend seulement ce qu'il voit, des sphères devenues dun.
+  const neutral = isVeiled(actor) ? { lines: [t('Veiled.Dun', { name: actor.name })] } : undefined;
+  await post({ speaker: ChatMessage.getSpeaker({ actor }) }, { lines }, neutral);
 }
 
 export function registerBreathe(): void {
@@ -68,14 +64,18 @@ export function registerBreathe(): void {
       ((item: UsedItem, options: UseOptions) => {
         if (!concerns(item, options)) return;
         const { missing, points, charged } = previewRefill(options.actor!);
-        if (missing <= 0) {
-          ui.notifications!.warn(t('Breathe.Full'));
-          return false;
-        }
-        if (points <= 0) {
-          ui.notifications!.warn(t(charged ? 'Breathe.NotEnough' : 'Breathe.Nothing'));
-          return false;
-        }
+        const refusal =
+          missing <= 0
+            ? 'Breathe.Full'
+            : points <= 0
+              ? charged
+                ? 'Breathe.NotEnough'
+                : 'Breathe.Nothing'
+              : undefined;
+        if (!refusal) return;
+        const hidden = isVeiled(options.actor) && !game.user?.isGM;
+        ui.notifications!.warn(t(hidden ? 'Veiled.NothingHappens' : refusal));
+        return false;
       }) as never,
     );
     Hooks.on(

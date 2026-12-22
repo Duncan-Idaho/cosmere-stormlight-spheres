@@ -35,6 +35,13 @@ Then enable the module in your world, along with the Stormlight Handbook module.
 Only player characters are tracked: adversaries keep their free refill. There is no setting to loosen the tracking: if
 you do not want it, do not enable the module.
 
+## With Veiled Paths
+
+With [Cosmere Veiled Paths](https://github.com/Duncan-Idaho/cosmere-veiled-paths), this module's chat messages and
+warnings do not name Stormlight or Investiture to players about a character whose Stormlight veil is lowered. Players
+read a neutral text (some spheres have gone dun, the character has finished resting), or nothing; the GM reads the full
+text.
+
 ## Stormlight loss (world settings, both optional)
 
 - **Start of combat: Stormlight is lost, then refilled** (off by default). On: at the start of an encounter every

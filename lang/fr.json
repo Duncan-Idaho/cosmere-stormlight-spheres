@@ -81,6 +81,13 @@
       "Full": "Investiture déjà pleine, aucune sphère drainée : {names}.",
       "FilledSurprised": "{name} : surpris, de {from} à 1 (+{points}).",
       "PartialSurprised": "{name} : surpris, part de {from} ; pas assez de sphères chargées pour atteindre 1 (+{points})."
+    },
+    "Veiled": {
+      "Title": "Sphères",
+      "Dun": "Des sphères de {name} sont devenues dun.",
+      "Encounter": "Début de la rencontre",
+      "Rested": "{name} a fini de se reposer.",
+      "NothingHappens": "Rien ne se passe."
     }
   }
 }

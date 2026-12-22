@@ -1,12 +1,34 @@
 import { describe, expect, it } from 'vitest';
-import { startPlan, summaryHtml } from '../src/encounter';
+import { startPlan, summary, type Line, type Report } from '../src/encounter';
 import { losesAt } from '../src/rest';
 import { escapeHtml } from '../src/text';
+import { toHtml } from '../src/veil';
 
 const t = (key: string, data?: Record<string, string>) =>
   `${key}${data ? JSON.stringify(data) : ''}`;
 
 const none = { mark: 0, broam: 0, chip: 0 };
+
+const report = (part: Partial<Report>): Report => ({
+  lines: [],
+  surprised: [],
+  empowered: [],
+  full: [],
+  ...part,
+});
+
+/** Le récapitulatif sans personnage voilé, en HTML. */
+const summaryHtml = (
+  lines: Line[],
+  surprised: string[],
+  translate: typeof t,
+  empowered: string[] = [],
+  full: string[] = [],
+) => {
+  const all = report({ lines, surprised, empowered, full });
+  const body = summary(all, all, [], translate).full;
+  return body && toHtml(body);
+};
 
 describe('récapitulatif de début de rencontre', () => {
   it('ne dit rien sans personnage', () => {
@@ -49,6 +71,43 @@ describe('récapitulatif de début de rencontre', () => {
   });
   it('échappe le HTML', () => {
     expect(escapeHtml('<b>"x"&')).toBe('&#60;b&#62;&#34;x&#34;&#38;');
+  });
+});
+
+describe('récapitulatif avec un personnage voilé', () => {
+  const line = (name: string, mark: number): Line => ({
+    name,
+    points: mark,
+    missing: 3,
+    lost: 0,
+    unknown: 0,
+    counts: { ...none, mark },
+  });
+  const hidden = line('Voilé', 2);
+  const other = line('Autre', 3);
+
+  it('garde tout au MJ ; les joueurs lisent les autres et les seules sphères devenues dun', () => {
+    const { full, neutral } = summary(
+      report({ lines: [hidden, other], full: ['Plein voilé'] }),
+      report({ lines: [other] }),
+      [hidden],
+      t,
+    );
+    expect(full!.title).toBe('CSPH.Encounter.Title');
+    expect(full!.lines).toHaveLength(3);
+    expect(neutral!.title).toBe('CSPH.Veiled.Encounter');
+    expect(neutral!.lines).toHaveLength(2);
+    expect(neutral!.lines[1]).toContain('CSPH.Veiled.Dun');
+    expect(neutral!.lines.join()).not.toContain('Plein voilé');
+  });
+  it('ne dit rien aux joueurs quand aucune sphère ne change', () => {
+    const { full, neutral } = summary(report({ surprised: ['Voilé (1)'] }), report({}), [], t);
+    expect(full).not.toBeNull();
+    expect(neutral).toBeNull();
+  });
+  it('reste inchangé sans personnage voilé', () => {
+    const all = report({ lines: [other] });
+    expect(summary(all, all, [], t).neutral).toBeUndefined();
   });
 });
 

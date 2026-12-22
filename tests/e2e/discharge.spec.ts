@@ -3,7 +3,7 @@ import type { Page } from '@playwright/test';
 import { ALLY, FOE, HERO } from './content';
 import { expect, test } from './fixtures';
 import { cards, clickUse, investiture, partyTool, selectTokens } from './play';
-import { prepareCombat, resetActors } from './seed';
+import { prepareCombat, createActors } from './seed';
 
 const tool = (page: Page) => page.locator('[data-tool="csphDischarge"]');
 
@@ -24,7 +24,7 @@ test('Décharge : jetons choisis, annulation, groupe, Breathe Stormlight, highst
   gm,
   player,
 }) => {
-  const hero = await resetActors(gm);
+  const hero = await createActors(gm);
   await prepareCombat(gm);
   await gm.evaluate(
     async ({ hero, ally, foe }) => {
@@ -70,6 +70,7 @@ test('Décharge : jetons choisis, annulation, groupe, Breathe Stormlight, highst
     .filter({ has: gm.locator('.csph-discharge') })
     .locator('button[data-action="yes"]')
     .click();
+  await expect(dialog).toHaveCount(0);
   const drained = { result: { 'dun:mark': 3, 'dun:coins': 3 }, piles: 2 };
   await expect.poll(() => spheres(gm, HERO)).toEqual(drained);
   expect(await investiture(gm, hero.uuid)).toBe(3);

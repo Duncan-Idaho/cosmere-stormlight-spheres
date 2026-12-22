@@ -1,7 +1,7 @@
 // Le cœur (#4) : l'écriture dans l'acteur, depuis le MJ et depuis le joueur qui possède le personnage.
 import { MODULE_ID } from './content';
 import { expect, test } from './fixtures';
-import { resetActors } from './seed';
+import { createActors } from './seed';
 
 const sphere = (size: string, quantity: number, currency = 'spheres', gem = 'diamond') => ({
   name: `Test ${gem} ${size}`,
@@ -36,7 +36,7 @@ const drain = (page: import('@playwright/test').Page, uuid: string, missing: num
 for (const who of ['gm', 'player'] as const) {
   test(`drainer et regrouper en ${who === 'gm' ? 'MJ' : 'joueur'}`, async ({ gm, player }) => {
     const page = who === 'gm' ? gm : player;
-    const hero = await resetActors(gm);
+    const hero = await createActors(gm);
     await gm.evaluate(
       async ({ uuid, items }) => (await fromUuid(uuid)).createEmbeddedDocuments('Item', items),
       {

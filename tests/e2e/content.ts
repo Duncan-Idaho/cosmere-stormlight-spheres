@@ -5,6 +5,8 @@ export const MODULE_ID = 'cosmere-stormlight-spheres';
 export const HANDBOOK_ID = 'cosmere-rpg-stormlight-handbook';
 export const ENCOUNTERS_ID = 'cosmere-advanced-encounters';
 export const VEILED_ID = 'cosmere-veiled-paths';
+/** « Le socle » : module recommandé, inactif sauf pour les essais qui le demandent. */
+export const SOCLE_ID = 'cosmere-enhanced-system';
 /** Mécanismes à l'essai (`modules/approche/`), hors du module livré. */
 export const APPROACH_ID = 'csph-e2e-approche';
 
@@ -62,5 +64,5 @@ export const BREATHE = {
 /** Les erreurs de console qui viennent de nos modules (message ou pile qui les nomme). */
 export const moduleErrors = (errors: readonly string[]): string[] =>
   errors.filter((error) =>
-    [MODULE_ID, HANDBOOK_ID, APPROACH_ID, ESSAIS_ID].some((id) => error.includes(id)),
+    [MODULE_ID, HANDBOOK_ID, SOCLE_ID, APPROACH_ID, ESSAIS_ID].some((id) => error.includes(id)),
   );

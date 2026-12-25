@@ -157,32 +157,3 @@ test('avertissement de refus : neutre pour un joueur voilé', async ({ gm, playe
     /Nothing happens\./,
   );
 });
-
-for (const name of [HERO, ALLY]) {
-  test(`repos (${name === HERO ? 'voilé' : 'non voilé'}) : au nom du personnage, même texte pour tous`, async ({
-    gm,
-    player,
-  }) => {
-    const { own } = await setup(gm, player, name);
-    await gm.evaluate(
-      async (uuid) => (await fromUuid(uuid)).toggleStatusEffect('empowered', { active: true }),
-      own.uuid,
-    );
-    await expect
-      .poll(() =>
-        player.evaluate(async (uuid) => (await fromUuid(uuid)).statuses.has('empowered'), own.uuid),
-      )
-      .toBe(true);
-    await player.evaluate(
-      async (uuid) => (await fromUuid(uuid)).longRest({ dialog: false }),
-      own.uuid,
-    );
-    for (const page of [player, gm]) {
-      await expect.poll(async () => (await shown(page)).length).toBe(1);
-      const [text] = await shown(page);
-      expect(text).toContain(`${name} is no longer Empowered: the rest ended it.`);
-      expect(text).not.toMatch(SECRET);
-      expect(await page.evaluate(() => game.messages.contents.at(-1).speaker.alias)).toBe(name);
-    }
-  });
-}

@@ -109,7 +109,6 @@ describe('récapitulatif sans sphères', () => {
       expect(safe.lines.join('\n')).toMatch(new RegExp(`\\b${name}\\b`));
     // Tous les textes destinés aux joueurs, signature et Breathe Stormlight compris.
     expect(Object.values(texts.CSPH.NoSpheres).join('\n')).not.toMatch(secret);
-    expect(texts.CSPH.Rest.EmpoweredRemoved).not.toMatch(secret);
   });
 });
 

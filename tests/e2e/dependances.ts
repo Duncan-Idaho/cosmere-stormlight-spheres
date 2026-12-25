@@ -4,7 +4,7 @@ import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { existsSync, mkdirSync, renameSync, rmSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
-import { ENCOUNTERS_ID, VEILED_ID } from './content';
+import { ENCOUNTERS_ID, SOCLE_ID, VEILED_ID } from './content';
 
 /** Versions visées par le banc (CLAUDE.md, « Versions visées ») ; sommes données par les pages des releases. */
 export const ENCOUNTERS = {
@@ -15,6 +15,15 @@ export const VEILED = {
   version: '0.1.1',
   sha256: 'f71db55e3e190b1b257f114c8a167a7af7b1394315e620cf5ea28d34aec51883',
 };
+
+export const SOCLE = {
+  version: '1.0.0',
+  sha256: '5ce6d1543844644c939e28d3ccead4b75b3ecc9d96856c9fcb30312e37fadd08',
+};
+
+export function fetchSocle(): Promise<string> {
+  return fetchModule(SOCLE_ID, SOCLE, `v${SOCLE.version}`, 'module.zip');
+}
 
 export function fetchEncounters(): Promise<string> {
   const tag = `release-${ENCOUNTERS.version}`;

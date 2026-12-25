@@ -19,10 +19,6 @@
         "Name": "Début de combat : la Stormlight se perd puis se recharge",
         "Hint": "Désactivé : un personnage non surpris commence plein, un surpris est monté à 1 s'il est dessous (jamais baissé). Activé : l'investiture de chaque personnage tombe d'abord à 0, puis se recharge en drainant ses sphères, au maximum, ou à 1 s'il est surpris."
       },
-      "Empowered": {
-        "Name": "État Empowered perdu au repos",
-        "Hint": "Au repos choisi, les personnages joueurs perdent l'état Empowered (un effet posé sur le personnage ; un effet d'objet reste)."
-      },
       "Loss": {
         "Name": "Perte de l'investiture hors combat",
         "Hint": "Au repos choisi, l'investiture des personnages joueurs retombe à 0 (les sphères ne changent pas).",
@@ -72,9 +68,6 @@
       "DischargeTitle": "Rendre des sphères dun",
       "Count": "Combien de sphères (1 à {max}) ?",
       "Apply": "Appliquer"
-    },
-    "Rest": {
-      "EmpoweredRemoved": "{name} n'est plus Empowered : le repos y a mis fin."
     },
     "Encounter": {
       "Title": "Stormlight au début de la rencontre",

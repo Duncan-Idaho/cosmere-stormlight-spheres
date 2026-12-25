@@ -23,8 +23,9 @@ Then enable the module in your world, along with the Stormlight Handbook module.
 - **Starting an encounter** does the same for every player character in it, at no action cost. A surprised character
   starts with 1 Investiture, as the rules say: raised to 1 by draining if lower, never lowered. The chat message names
   who was refilled with the spheres drained, who was already full, and surprised characters with their starting value.
-  An Empowered character is not drained either: their Investiture is refilled without spending spheres, by Cosmere
-  Advanced Encounters when it is active. The chat message names them too.
+  An Empowered character is not drained either: their Investiture is refilled without spending spheres, by
+  [Cosmere Enhanced System](https://github.com/Duncan-Idaho/cosmere-enhanced-system) when it is active and its rule is
+  automatic. The chat message names them too.
 - **Highstorm:** a GM button (cloud icon, in the token controls) lights the spheres of the party, or of the selected
   tokens.
 - **Make spheres dun:** its mirror (moon icon, in the token controls) makes the lit spheres of the same characters dun,
@@ -67,9 +68,20 @@ later does not reveal older messages.
   surprised. Off: the rule above. An Empowered character is never reset nor drained.
 - **Investiture lost outside combat** (every rest by default; or never, or on a long rest only). At the chosen rest,
   player characters' Investiture drops to 0; spheres do not change.
-- **Empowered state lost at rest** (every rest by default; same three choices, independent of the one above). At the
-  chosen rest, player characters lose the Empowered state (an effect set on the character; one carried by an item stays),
-  with a chat message. A long rest does everything a short rest does.
+
+## Cosmere Enhanced System (recommended, not required)
+
+Since version 0.5.0, this module no longer ends the Empowered state at rest: that is now a rule of
+[Cosmere Enhanced System](https://github.com/Duncan-Idaho/cosmere-enhanced-system) 1.0.0 or later.
+**Without it, Empowered no longer ends at rest.** With it:
+
+- its "Empowered ends at rest" rule, in automatic, removes the state (every rest, or a long rest only, as set there). The
+  active GM applies it: with no GM connected, nothing happens;
+- it takes over the value you had chosen for this module's former "Empowered state lost at rest" setting;
+- the start of an encounter is handled after its own rules, so a character surprised by an injury starts with 1
+  Investiture.
+
+The Investiture lost outside combat stays here, unchanged.
 
 ## Stormlight rate
 

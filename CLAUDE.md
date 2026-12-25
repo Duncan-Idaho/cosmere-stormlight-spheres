@@ -68,8 +68,8 @@ Choix de conception, à revoir si l'essai en jeu les contredit :
 | Système `cosmere-rpg` | 3.1.2 (minimum déclaré 3.0.0) | `the-metalworks/cosmere-rpg`, tag `release-3.1.2` |
 | `cosmere-rpg-stormlight-handbook` | 3.0.1 (minimum déclaré 3.0.0) | module payant : pas de lien |
 | `cosmere-enhanced-system` (recommandé) | 1.1.0 | `Duncan-Idaho/cosmere-enhanced-system`, tag `v1.1.0` |
-| `cosmere-advanced-encounters` (facultatif) | 1.3.1.16 | `Duncan-Idaho/cosmere-advanced-encounters`, tag `release-1.3.1.16` |
-| `cosmere-veiled-paths` (facultatif) | 0.1.1 | `Duncan-Idaho/cosmere-veiled-paths`, tag `v0.1.1` |
+| `cosmere-advanced-encounters` (facultatif) | 2.0.0 (exige le socle 1.1.0) | `Duncan-Idaho/cosmere-advanced-encounters`, tag `release-2.0.0` |
+| `cosmere-veiled-paths` (facultatif) | 0.1.4 | `Duncan-Idaho/cosmere-veiled-paths`, tag `v0.1.4` |
 
 Le banc vise la **dernière release** de chaque module de Duncan-Idaho dont ce module dépend (ici Advanced Encounters).
 Quand l'un d'eux publie, une issue de ce dépôt aligne le banc, le rejoue et publie si le code a dû changer.
@@ -113,12 +113,13 @@ Sources : `the-metalworks/cosmere-rpg`, tag `release-3.1.2`, sauf mention contra
 - ✔ **Surpris** : état `surprised` (`actor.statuses`, `src/system/types/cosmere.ts`), lisible dès `combatStart`.
 - **Socle** (`docs/api.md` au tag, § 5 et 6) : avec lui, le début de rencontre passe par `ces.turns.on('combatStart')`,
   inscrit au hook `cosmere-enhanced-system.init` (posé au chargement du module, pas dans `init`), chez le MJ actif, après
-  ses règles ; le hook `combatStart` s'efface alors. Le Surprised d'une blessure n'est posé qu'à ce moment. Il déclare un
-  conflit avec les Advanced Encounters qui ne l'exigent pas : au banc, jamais les deux ensemble.
+  ses règles ; le hook `combatStart` s'efface alors. Le Surprised d'une blessure n'est posé qu'à ce moment. Advanced
+  Encounters l'exige depuis la 2.0.0 : avec lui, le socle est toujours actif, et le début de rencontre passe par la file.
 - Foundry 13 est la version de travail ; rien qui casse en 14 : pas d'AppV1 nouvelle, pas de jQuery dans les hooks de
   rendu, éléments DOM natifs.
-- ✔ **Voile** : Veiled Paths (tag `v0.1.1`) n'expose pas d'API ; son état est le drapeau d'acteur
-  `flags['cosmere-veiled-paths'].veils`, un booléen par voile (`stormlight`), `true` : voilé (`src/veils.ts` de son dépôt).
+- ✔ **Voile** : l'état est le drapeau d'acteur `flags['cosmere-veiled-paths'].veils`, un booléen par voile
+  (`stormlight`), `true` : voilé (`src/veils.ts` de son dépôt, tag `v0.1.4`). Depuis la 0.1.3, le module a aussi une API
+  (`isVeiledReader`, `src/api.ts`) ; ce module lit toujours le drapeau.
 - **Texte selon le lecteur** : un joueur voit les chuchotements dont il est l'auteur, donc un chuchotement ne lui tait
   rien. Le message public porte le texte sans sphères ; le texte complet et ses lecteurs, dans les drapeaux `gm` et
   `readers`, le remplacent à leur écran (`renderChatMessageHTML`, `src/veil.ts`). Le texte du drapeau est libre : brut,
@@ -161,7 +162,8 @@ entre MJ et joueur). La logique pure va dans **Vitest**.
   - `modules/handbook/`, doublure fictive du Handbook, sous son identifiant, que notre `module.json` exige : la monnaie
     `dun`. L'instance a le vrai Handbook. L'action *Breathe Stormlight* fictive est dans `content.ts` ;
   - Advanced Encounters, Veiled Paths et le socle, à la version visée : l'instance n'a pas ces versions. Le socle n'est
-    actif que pour les essais qui le demandent (`socle.ts` règle ses règles). `dependances.ts`
+    actif que pour les essais qui le demandent ou qui activent Advanced Encounters (`setModules` ; `socle.ts` règle ses
+    règles). `dependances.ts`
     télécharge les releases dans `.cache/`, somme SHA256 vérifiée ; **version et somme s'y changent** quand ils publient
     (et, pour Advanced Encounters, dans le manifeste du lanceur, pour la recette).
 - `fixtures.ts` : une connexion MJ et une joueur **par worker**. `gm` et `player` sont leurs pages, avec les modules de
@@ -200,6 +202,8 @@ Ouvre, avec les personnages de `scenarios.ts`, un monde que l'humain essaie à l
 effacée, état gardé d'une ouverture à l'autre ; `npm run recette:stop` l'arrête. Le service de bancs efface ses instances :
 la recette garde donc la sienne, par le lanceur de `tests/e2e/lanceur/` (`instance.ts`), qui ne sert plus qu'à elle. Un
 scénario nouveau s'ajoute à la recette et à `recette.spec.ts`, et passe au banc avant d'être proposé à l'humain.
+
+Le socle, exigé par Advanced Encounters, n'est pas au manifeste : la recette lie celui du banc (`fetchSocle`).
 
 Le lanceur installe les versions de son `manifeste.json`, démarre Foundry sur un port libre de `127.0.0.1` et n'écrit jamais
 dans les données Foundry de la machine. C'est une copie : on ne la modifie pas ici, sauf la version d'Advanced Encounters du

@@ -8,12 +8,12 @@ import { ENCOUNTERS_ID, SOCLE_ID, VEILED_ID } from './content';
 
 /** Versions visées par le banc (CLAUDE.md, « Versions visées ») ; sommes données par les pages des releases. */
 export const ENCOUNTERS = {
-  version: '1.3.1.16',
-  sha256: '01652799f58960b412dd24f87ae92bb9542095a2460df28a3c92d126165af291',
+  version: '2.0.0',
+  sha256: '484d7d981d1cb25e9e5f9b50028afc07866936856030c422fc86fff77d3eee5c',
 };
 export const VEILED = {
-  version: '0.1.1',
-  sha256: 'f71db55e3e190b1b257f114c8a167a7af7b1394315e620cf5ea28d34aec51883',
+  version: '0.1.4',
+  sha256: '0111168cd76258222eb2837a0d3601eb2fd8658398ba139bf644792e75e62764',
 };
 
 export const SOCLE = {

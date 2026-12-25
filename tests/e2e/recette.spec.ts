@@ -227,7 +227,7 @@ for (const who of ['gm', 'player'] as const) {
           .poll(() => read(gm, SURPRISED.name))
           .toEqual({ investiture: 1, spheres: { 'spheres:mark': 4, 'dun:mark': 1 } });
         for (const s of SCENARIOS.filter((s) => s !== FIGHTER && s !== SURPRISED)) {
-          // Advanced Encounters (1.3.1.11 et après) remplit un Empowered sans sphère : 5/5, sphères inchangées.
+          // Le socle, exigé par Advanced Encounters, remplit un Empowered sans sphère : 5/5, sphères inchangées.
           const expected = s === EMPOWERED ? { ...start(s), investiture: 5 } : start(s);
           await expect.poll(() => read(gm, s.name), s.name).toEqual(expected);
         }

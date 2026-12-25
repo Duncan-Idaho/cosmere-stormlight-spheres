@@ -229,7 +229,7 @@ for (const withEncounters of [false, true]) {
           expect(state.spheres).toEqual(['spheres:3']);
           if (!withEncounters) expect(state.inv).toBe(0);
           else {
-            // Advanced Encounters (1.3.1.11 et après) remplit l'investiture d'un Empowered sans sphère.
+            // Avec Advanced Encounters, le socle est actif et remplit l'investiture d'un Empowered sans sphère.
             await expect
               .poll(() =>
                 gm.evaluate((n) => game.actors.getName(n).system.resources.inv.value, ALLY),

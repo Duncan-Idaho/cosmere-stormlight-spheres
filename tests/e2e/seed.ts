@@ -20,12 +20,18 @@ import handbook from './modules/handbook/module.json' with { type: 'json' };
 import { assurerUtilisateur, attendrePret } from './kit/foundry.mjs';
 
 /**
- * Active notre module (sauf `shipped` faux), la doublure du Handbook et `extra` ; les autres modules du banc sont
- * inactifs. La première page est celle du MJ ; seules les pages dont la liste change sont rechargées, sans reconnexion.
+ * Active notre module (sauf `shipped` faux), la doublure du Handbook, `extra` et ce qu'il exige (le socle, avec
+ * Advanced Encounters) ; les autres modules du banc sont inactifs. La première page est celle du MJ ; seules les pages dont la liste change sont rechargées, sans reconnexion.
  */
 export async function setModules(pages: Page[], extra: string[], shipped = true): Promise<void> {
   const args = {
-    wanted: [...(shipped ? [MODULE_ID] : []), HANDBOOK_ID, ...extra],
+    wanted: [
+      ...(shipped ? [MODULE_ID] : []),
+      HANDBOOK_ID,
+      ...extra,
+      // Foundry ne contrôle pas les dépendances d'un réglage écrit par l'API.
+      ...(extra.includes(ENCOUNTERS_ID) && !extra.includes(SOCLE_ID) ? [SOCLE_ID] : []),
+    ],
     known: [MODULE_ID, HANDBOOK_ID, ENCOUNTERS_ID, APPROACH_ID, VEILED_ID, SOCLE_ID],
     essais: ESSAIS_ID,
   };

@@ -1,9 +1,11 @@
 import { defineConfig } from '@playwright/test';
-import { WITH_ENCOUNTERS } from './tests/e2e/content';
+import { OFFICIAL, WITH_ENCOUNTERS } from './tests/e2e/content';
 
 // Banc e2e, sur le poste seulement : par le service de bancs (tests/e2e/kit/), voir CLAUDE.md, « Bancs ».
 export default defineConfig({
   testDir: 'tests/e2e',
+  // Demande le vrai Handbook : hors du banc ordinaire, où la doublure prend sa place.
+  testIgnore: OFFICIAL ? [] : ['**/official.spec.ts'],
   globalSetup: './tests/e2e/global-setup.ts',
   // Un banc = un monde : les essais passent un par un.
   workers: 1,

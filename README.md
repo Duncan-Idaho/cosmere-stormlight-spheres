@@ -110,7 +110,7 @@ them. No contributions or requests are sent to those projects.
 
 ## Requirements
 
-Foundry VTT 13, the `cosmere-rpg` system 3.0.0 or later, and the Stormlight Handbook module
+Foundry VTT 13 or 14, the `cosmere-rpg` system 3.0.0 or later, and the Stormlight Handbook module
 (`cosmere-rpg-stormlight-handbook`) 3.0.0 or later, which provides dun spheres and the Breathe Stormlight action, and
 [Cosmere Enhanced System](https://github.com/Duncan-Idaho/cosmere-enhanced-system) 1.1.0 or later.
 

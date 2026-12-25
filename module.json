@@ -12,14 +12,13 @@
         "id": "cosmere-rpg-stormlight-handbook",
         "type": "module",
         "compatibility": { "minimum": "3.0.0" }
-      }
-    ],
-    "recommends": [
+      },
       {
         "id": "cosmere-enhanced-system",
         "type": "module",
+        "manifest": "https://github.com/Duncan-Idaho/cosmere-enhanced-system/releases/latest/download/module.json",
         "reason": "Ends the Empowered state at rest and refills the investiture of an Empowered character.",
-        "compatibility": { "minimum": "1.0.0" }
+        "compatibility": { "minimum": "1.1.0" }
       }
     ]
   },

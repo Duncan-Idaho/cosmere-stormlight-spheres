@@ -14,7 +14,8 @@ In Foundry's setup screen, open **Add-on Modules → Install Module** and paste 
 https://github.com/Duncan-Idaho/cosmere-stormlight-spheres/releases/latest/download/module.json
 ```
 
-Then enable the module in your world, along with the Stormlight Handbook module.
+Then enable the module in your world, along with the Stormlight Handbook and
+[Cosmere Enhanced System](https://github.com/Duncan-Idaho/cosmere-enhanced-system) 1.1.0 or later.
 
 ## What it does
 
@@ -24,8 +25,7 @@ Then enable the module in your world, along with the Stormlight Handbook module.
   starts with 1 Investiture, as the rules say: raised to 1 by draining if lower, never lowered. The chat message names
   who was refilled with the spheres drained, who was already full, and surprised characters with their starting value.
   An Empowered character is not drained either: their Investiture is refilled without spending spheres, by
-  [Cosmere Enhanced System](https://github.com/Duncan-Idaho/cosmere-enhanced-system) when it is active and its rule is
-  automatic. The chat message names them too.
+  [Cosmere Enhanced System](https://github.com/Duncan-Idaho/cosmere-enhanced-system) when its rule is automatic. The chat message names them too.
 - **Highstorm:** a GM button (cloud icon, in the token controls) lights the spheres of the party, or of the selected
   tokens.
 - **Make spheres dun:** its mirror (moon icon, in the token controls) makes the lit spheres of the same characters dun,
@@ -69,17 +69,19 @@ later does not reveal older messages.
 - **Investiture lost outside combat** (every rest by default; or never, or on a long rest only). At the chosen rest,
   player characters' Investiture drops to 0; spheres do not change.
 
-## Cosmere Enhanced System (recommended, not required)
+## Cosmere Enhanced System (required)
 
-Since version 0.5.0 (and its pre-release 0.4.90), this module no longer ends the Empowered state at rest: that is now a rule of
-[Cosmere Enhanced System](https://github.com/Duncan-Idaho/cosmere-enhanced-system) 1.0.0 or later.
-**Without it, Empowered no longer ends at rest.** With it:
+Since version 0.5.0, this module requires
+[Cosmere Enhanced System](https://github.com/Duncan-Idaho/cosmere-enhanced-system) 1.1.0 or later, and it no longer ends
+the Empowered state at rest: that is now a rule of Cosmere Enhanced System.
+**Without it, Empowered no longer ends at rest.**
 
-- its "Empowered ends at rest" rule, in automatic, removes the state (every rest, or a long rest only, as set there).
-  Since its version 1.1.0, the client of whoever makes the rest applies it, with or without a GM connected (with 1.0.x,
-  the active GM does);
-- it takes over the value you had chosen for this module's former "Empowered state lost at rest" setting;
-- the start of an encounter is handled after its own rules, so a character surprised by an injury starts with 1
+- Its "Empowered ends at rest" rule, in automatic, removes the state (every rest, or a long rest only, as set there).
+  The client of whoever makes the rest applies it, with or without a GM connected.
+- It takes over the value you had chosen for this module's former "Empowered state lost at rest" setting, the first time
+  it is launched with this module active: "never" leaves its rule manual, "long rest" and "every rest" make it
+  automatic, with that choice.
+- The start of an encounter is handled after its own rules, so a character surprised by an injury starts with 1
   Investiture.
 
 The Investiture lost outside combat stays here, unchanged.
@@ -109,7 +111,8 @@ them. No contributions or requests are sent to those projects.
 ## Requirements
 
 Foundry VTT 13, the `cosmere-rpg` system 3.0.0 or later, and the Stormlight Handbook module
-(`cosmere-rpg-stormlight-handbook`) 3.0.0 or later, which provides dun spheres and the Breathe Stormlight action.
+(`cosmere-rpg-stormlight-handbook`) 3.0.0 or later, which provides dun spheres and the Breathe Stormlight action, and
+[Cosmere Enhanced System](https://github.com/Duncan-Idaho/cosmere-enhanced-system) 1.1.0 or later.
 
 ## Development
 

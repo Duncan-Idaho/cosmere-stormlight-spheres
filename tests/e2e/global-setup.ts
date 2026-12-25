@@ -8,6 +8,7 @@ import {
   HANDBOOK_ID,
   MODULE_ID,
   NEIGHBOUR,
+  OFFICIAL,
   PLAYER,
   SOCLE_ID,
   VEILED_ID,
@@ -23,11 +24,14 @@ export default async function globalSetup(): Promise<() => Promise<void>> {
   const socle = await fetchSocle();
   return miseEnPlace({
     module: MODULE_ID,
+    // Foundry 13 par défaut ; `CSPH_FOUNDRY=14` joue la même suite en 14.
+    generation: process.env.CSPH_FOUNDRY ?? '13',
     // dist/ : le module construit (`npm run build`, fait par le script npm du banc). Un dossier lié prend la place du
     // module de même identifiant installé dans l'instance.
     liens: [
       'dist',
-      'tests/e2e/modules/handbook',
+      // Sans la doublure, le Handbook de l'instance prend sa place.
+      ...(OFFICIAL ? [] : ['tests/e2e/modules/handbook']),
       'tests/e2e/modules/essais',
       'tests/e2e/modules/approche',
       encounters,
@@ -40,6 +44,13 @@ export default async function globalSetup(): Promise<() => Promise<void>> {
     joueurs: [PLAYER],
     preparer: async (page) => {
       await checkLinks(page, ENCOUNTERS.version, SOCLE.version);
+      const versions = await page.evaluate(
+        (id) => [game.version, game.system.version, game.modules.get(id).version],
+        HANDBOOK_ID,
+      );
+      console.log(
+        `[banc] Foundry ${versions[0]}, système ${versions[1]}, Handbook ${versions[2]}${OFFICIAL ? '' : ' (doublure)'}`,
+      );
       await skipReleaseNotes(page);
       await seedWorld(page);
       await assurerUtilisateur(page, NEIGHBOUR);

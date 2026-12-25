@@ -81,9 +81,16 @@ for (const withEncounters of [false, true]) {
             hero.uuid,
           );
           await expect.poll(() => investiture(page, hero.uuid)).toBe(0);
+          // Foundry 14 n'exécute pas pour un joueur la macro en ligne d'une règle sans l'accord d'un MJ.
+          const refused =
+            page === player && (await gm.evaluate(() => game.release.generation)) >= 14;
           await clickUse(page, hero.breathe);
-          await expect.poll(() => investiture(gm, hero.uuid)).toBe(MAX_INVESTITURE);
           await expect.poll(() => cards(gm, hero.breathe)).toBe(++used);
+          if (refused) {
+            await expect(page.locator('#notifications')).toContainText('approved by a Gamemaster');
+            await settled(page, gm);
+          }
+          await expect.poll(() => investiture(gm, hero.uuid)).toBe(refused ? 0 : MAX_INVESTITURE);
         }
         expect(await readItems(gm, hero.uuid)).toEqual(before);
       });

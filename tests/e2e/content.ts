@@ -3,6 +3,8 @@
 export const MODULE_ID = 'cosmere-stormlight-spheres';
 /** Doublure du Handbook (`modules/handbook/`) : même identifiant, que notre `module.json` exige. */
 export const HANDBOOK_ID = 'cosmere-rpg-stormlight-handbook';
+/** `CSPH_HANDBOOK=officiel` : le banc joue avec le vrai Handbook, sans la doublure (`official.spec.ts`). */
+export const OFFICIAL = process.env.CSPH_HANDBOOK === 'officiel';
 export const ENCOUNTERS_ID = 'cosmere-advanced-encounters';
 export const VEILED_ID = 'cosmere-veiled-paths';
 /** « Le socle » : module recommandé, inactif sauf pour les essais qui le demandent. */

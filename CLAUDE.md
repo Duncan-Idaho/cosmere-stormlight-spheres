@@ -64,9 +64,9 @@ Choix de conception, à revoir si l'essai en jeu les contredit :
 
 | Dépendance | Version | Source |
 | --- | --- | --- |
-| Foundry VTT | 13.351 (travail) ; 14.371 surveillée | code non public : pas de lien |
-| Système `cosmere-rpg` | 3.1.2 (minimum déclaré 3.0.0) | `the-metalworks/cosmere-rpg`, tag `release-3.1.2` |
-| `cosmere-rpg-stormlight-handbook` | 3.0.1 (minimum déclaré 3.0.0) | module payant : pas de lien |
+| Foundry VTT | 13.351 (travail) ; 14.371 essayée | code non public : pas de lien |
+| Système `cosmere-rpg` | 3.1.2 (minimum déclaré 3.0.0) ; en 14, le portage 3.2.0.1 du service de bancs | `the-metalworks/cosmere-rpg`, tag `release-3.1.2` |
+| `cosmere-rpg-stormlight-handbook` | 3.0.1 en 13, 3.1.1 en 14 (minimum déclaré 3.0.0) | module payant : pas de lien |
 | `cosmere-enhanced-system` (exigé depuis la 0.5.0) | 1.1.0 | `Duncan-Idaho/cosmere-enhanced-system`, tag `v1.1.0` |
 | `cosmere-advanced-encounters` (facultatif) | 2.0.0 (exige le socle 1.1.0) | `Duncan-Idaho/cosmere-advanced-encounters`, tag `release-2.0.0` |
 | `cosmere-veiled-paths` (facultatif) | 0.1.4 | `Duncan-Idaho/cosmere-veiled-paths`, tag `v0.1.4` |
@@ -115,8 +115,12 @@ Sources : `the-metalworks/cosmere-rpg`, tag `release-3.1.2`, sauf mention contra
   inscrit au hook `cosmere-enhanced-system.init` (posé au chargement du module, pas dans `init`), chez le MJ actif, après
   ses règles ; le hook `combatStart` s'efface alors. Le Surprised d'une blessure n'est posé qu'à ce moment. Advanced
   Encounters l'exige depuis la 2.0.0 : avec lui, le socle est toujours actif, et le début de rencontre passe par la file.
-- Foundry 13 est la version de travail ; rien qui casse en 14 : pas d'AppV1 nouvelle, pas de jQuery dans les hooks de
-  rendu, éléments DOM natifs.
+- Foundry 13 est la version de travail et la 14 est prise en charge (#62) : pas d'AppV1 nouvelle, pas de jQuery dans les
+  hooks de rendu, éléments DOM natifs.
+- ✔ **Foundry 14 et macro en ligne** : la macro d'une règle d'objet (`execute-macro`, `inline`) n'est pas exécutée pour un
+  joueur sans l'accord d'un MJ (« must be approved by a Gamemaster »). Sans effet sur ce module, qui neutralise cette règle.
+- ✔ En 14, la réponse à `game.socket.emit('world')` n'a plus `actors` : lire un document au serveur par
+  `Cls.database.get`.
 - ✔ **Voile** : l'état est le drapeau d'acteur `flags['cosmere-veiled-paths'].veils`, un booléen par voile
   (`stormlight`), `true` : voilé (`src/veils.ts` de son dépôt, tag `v0.1.4`). Depuis la 0.1.3, le module a aussi une API
   (`isVeiledReader`, `src/api.ts`) ; ce module lit toujours le drapeau.
@@ -143,6 +147,10 @@ pas ici : un écart se signale dans « Pour le pilote », et une nouvelle copie 
 `npm run test:e2e` construit le module et joue les essais Playwright, en MJ et en joueur, par le **service de bancs** du
 poste : il tient la file d'attente, lance une instance Foundry prête, la suit et la nettoie. Le banc ne lance jamais Foundry
 lui-même. Sans service ou sans jeton : « banc en jeu non disponible », et rien d'autre (pas de repli). Pas dans la CI.
+`npm run test:e2e` joue en Foundry 13 avec la doublure du Handbook. `CSPH_FOUNDRY=14` joue la même suite en 14 ;
+`CSPH_HANDBOOK=officiel`, avec le vrai Handbook à la place de la doublure, plus `official.spec.ts`. Avant une release, les
+quatre combinaisons, **une à la fois** (en parallèle, le poste manque de mémoire).
+
 `npx playwright install chromium` au besoin. Environnement (jamais dans le dépôt) : `FOUNDRY_BANCS_JETON`, seul requis ;
 adresse `127.0.0.1:47300`, sauf `FOUNDRY_BANCS_URL` ou `FOUNDRY_BANCS_PORT`.
 

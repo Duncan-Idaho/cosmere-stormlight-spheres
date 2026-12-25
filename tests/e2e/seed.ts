@@ -12,6 +12,7 @@ import {
   MARK,
   MAX_INVESTITURE,
   MODULE_ID,
+  OFFICIAL,
   PLAYER,
   SOCLE_ID,
   VEILED_ID,
@@ -69,8 +70,8 @@ export async function checkLinks(page: Page, encounters: string, socle: string):
     [HANDBOOK_ID, ENCOUNTERS_ID, SOCLE_ID],
   );
   if (found[2][1] !== socle) throw new Error(`socle ${found[2][1]} lié, ${socle} attendu`);
-  if (found[0][0] !== handbook.title)
-    throw new Error(`la doublure du Handbook n'est pas active : ${found[0].join(' ')}`);
+  if ((found[0][0] === handbook.title) === OFFICIAL)
+    throw new Error(`Handbook ${OFFICIAL ? 'officiel' : 'fictif'} attendu : ${found[0].join(' ')}`);
   if (found[1][1] !== encounters)
     throw new Error(`Advanced Encounters ${found[1][1]} actif, ${encounters} attendu`);
 }

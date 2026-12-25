@@ -70,11 +70,12 @@ export const actionsLeft = (page: Page, name = HERO): Promise<number> =>
 export async function readItems(page: Page, uuid: string): Promise<{ client: any[]; base: any[] }> {
   return page.evaluate(async (uuid) => {
     const actor = await fromUuid(uuid);
-    const world: any = await new Promise((resolve) => game.socket.emit('world', resolve));
-    const stored = world.actors.find(({ _id }: any) => _id === actor.id);
+    // Une copie demandée au serveur, sans toucher celle que le client tient.
+    const Cls: any = actor.constructor;
+    const [stored] = await Cls.database.get(Cls, { query: { _id: actor.id } });
     return {
       client: JSON.parse(JSON.stringify(actor.toObject().items)),
-      base: JSON.parse(JSON.stringify(stored.items)),
+      base: JSON.parse(JSON.stringify(stored.toObject().items)),
     };
   }, uuid);
 }

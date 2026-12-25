@@ -9,6 +9,7 @@ import {
   MODULE_ID,
   NEIGHBOUR,
   PLAYER,
+  SOCLE_ID,
   VEILED_ID,
 } from './content';
 import { assurerUtilisateur } from './kit/foundry.mjs';
@@ -31,10 +32,10 @@ export default async function globalSetup(): Promise<() => Promise<void>> {
       'tests/e2e/modules/approche',
       encounters,
       veiled,
-      // Lié mais pas activé ici : il déclare un conflit avec l'Advanced Encounters visé.
       socle,
     ],
-    modules: [HANDBOOK_ID, ESSAIS_ID, ENCOUNTERS_ID, VEILED_ID],
+    // Le socle est exigé par Advanced Encounters.
+    modules: [HANDBOOK_ID, ESSAIS_ID, SOCLE_ID, ENCOUNTERS_ID, VEILED_ID],
     mj: GM,
     joueurs: [PLAYER],
     preparer: async (page) => {

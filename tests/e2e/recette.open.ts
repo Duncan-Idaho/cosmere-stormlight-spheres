@@ -1,13 +1,16 @@
 // `npm run recette` : ouvre le monde de recette et le laisse en marche. Rouvert, il garde l'état laissé par l'humain.
 import { expect, test } from '@playwright/test';
 import { ENCOUNTERS_ID, GM, PLAYER } from './content';
+import { fetchSocle } from './dependances';
 import { openInstance } from './instance';
 import { connecter, quitter } from './kit/foundry.mjs';
 import { addGuide, resetScenarios, SCENARIOS } from './scenarios';
 import { seedWorld, setModules, skipReleaseNotes } from './seed';
 
 test('monde de recette', async ({ browser }) => {
-  const { url, stop } = openInstance('csph-recette', ['dist', 'tests/e2e/modules/handbook']);
+  // Advanced Encounters exige le socle, que le manifeste du lanceur n'installe pas.
+  const socle = await fetchSocle();
+  const { url, stop } = openInstance('csph-recette', ['dist', 'tests/e2e/modules/handbook', socle]);
   try {
     const gm = await connecter(browser, url, GM, { canvas: true });
     await setModules([gm.page], [ENCOUNTERS_ID]);

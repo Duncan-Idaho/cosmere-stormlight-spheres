@@ -23,16 +23,18 @@ joueurs. Le suivi du travail est dans les issues GitHub.
 - **Début de rencontre** : l'investiture des personnages est remplie en drainant leurs sphères, sans coût d'action. Un
   personnage surpris suit la règle ci-dessous. Un personnage ajouté en cours de rencontre : rien d'automatique.
   Un personnage **Empowered** (état `empowered`) n'est pas drainé non plus (2026-12-20, #24) : son investiture remonte sans
-  sphère, par Advanced Encounters (`cosmere-advanced-encounters#63`) ; ce module ne l'écrit pas et le cite à part dans le
-  message. *Breathe Stormlight* ne change pas.
+  sphère, par le socle (Cosmere Enhanced System, règle `empowered.refill`, #56) ; ce module ne l'écrit pas et le cite à part
+  dans le message. *Breathe Stormlight* ne change pas.
 - **Surpris au début de rencontre** (2026-12-21, #29) : règle du livre, il commence à **1** : monté à 1 en drainant s'il
-  est dessous (taux réglé, perte annoncée), jamais baissé ; sans sphère, il reste où il est. Trois réglages du monde,
+  est dessous (taux réglé, perte annoncée), jamais baissé ; sans sphère, il reste où il est. Deux réglages du monde,
   `resetAtStart` (désactivé par défaut) (l'investiture tombe à 0 puis se recharge en drainant, au maximum, ou à 1 si
-  surpris) et deux au repos (hook `cosmere-rpg.rest`, sphères inchangées), chacun `never` / `long` (repos long seulement) /
-  `rest` (court ou long), défaut `rest` (2026-12-21, #31) : `restLoss` (investiture à 0) et `restEmpowered` (l'effet
-  `empowered` posé sur l'acteur est retiré, un effet d'objet reste, message dans le chat). Mot de l'humain : le repos long fait
-  tout ce que fait le court ; anciennes valeurs de `restLoss` : `short`/`both` valent `rest`, `long` reste `long`. Empowered :
-  jamais remis à 0 ni drainé au début de rencontre. Le lore (la Stormlight s'enfuit) est la raison de ces options ; hors du livre.
+  surpris) et un au repos (hook `cosmere-rpg.rest`, sphères inchangées), `restLoss` (investiture à 0) : `never` / `long`
+  (repos long seulement) / `rest` (court ou long), défaut `rest` (2026-12-21, #31). Mot de l'humain : le repos long fait tout
+  ce que fait le court ; anciennes valeurs : `short`/`both` valent `rest`, `long` reste `long`. Empowered : jamais remis à 0
+  ni drainé au début de rencontre. Le lore (la Stormlight s'enfuit) est la raison de ces options ; hors du livre.
+- **Fin d'Empowered au repos** (#56) : au socle (règle `empowered.rest`, réglage `empoweredRest`), plus à ce module ; sans
+  lui, rien. L'ancien réglage `restEmpowered` n'est plus déclaré mais sa valeur enregistrée **ne s'efface pas** : le socle la
+  reprend.
 - **Highstorm** : un bouton du MJ recharge les sphères du groupe ou des jetons choisis.
 - **Décharge** (2026-12-19, #21) : un bouton du MJ, miroir de la highstorm (mêmes cibles), vide toutes les sphères
   chargées, de toute taille, pour le Weeping, Shadesmar ou une longue période sans highstorm. Rien ne se décharge tout
@@ -65,6 +67,7 @@ Choix de conception, à revoir si l'essai en jeu les contredit :
 | Foundry VTT | 13.351 (travail) ; 14.371 surveillée | code non public : pas de lien |
 | Système `cosmere-rpg` | 3.1.2 (minimum déclaré 3.0.0) | `the-metalworks/cosmere-rpg`, tag `release-3.1.2` |
 | `cosmere-rpg-stormlight-handbook` | 3.0.1 (minimum déclaré 3.0.0) | module payant : pas de lien |
+| `cosmere-enhanced-system` (recommandé) | 1.0.0 | `Duncan-Idaho/cosmere-enhanced-system`, tag `v1.0.0` |
 | `cosmere-advanced-encounters` (facultatif) | 1.3.1.16 | `Duncan-Idaho/cosmere-advanced-encounters`, tag `release-1.3.1.16` |
 | `cosmere-veiled-paths` (facultatif) | 0.1.1 | `Duncan-Idaho/cosmere-veiled-paths`, tag `v0.1.1` |
 
@@ -108,6 +111,10 @@ Sources : `the-metalworks/cosmere-rpg`, tag `release-3.1.2`, sauf mention contra
   Advanced Encounters, qui remplace `startCombat` (`src/module/documents/combat.ts` de son dépôt). `turn` y vaut `null`
   avec lui, `0` sans lui. Le hook n'est pas attendu.
 - ✔ **Surpris** : état `surprised` (`actor.statuses`, `src/system/types/cosmere.ts`), lisible dès `combatStart`.
+- **Socle** (`docs/api.md` au tag, § 5 et 6) : avec lui, le début de rencontre passe par `ces.turns.on('combatStart')`,
+  inscrit au hook `cosmere-enhanced-system.init` (posé au chargement du module, pas dans `init`), chez le MJ actif, après
+  ses règles ; le hook `combatStart` s'efface alors. Le Surprised d'une blessure n'est posé qu'à ce moment. Il déclare un
+  conflit avec les Advanced Encounters qui ne l'exigent pas : au banc, jamais les deux ensemble.
 - Foundry 13 est la version de travail ; rien qui casse en 14 : pas d'AppV1 nouvelle, pas de jQuery dans les hooks de
   rendu, éléments DOM natifs.
 - ✔ **Voile** : Veiled Paths (tag `v0.1.1`) n'expose pas d'API ; son état est le drapeau d'acteur
@@ -153,7 +160,8 @@ entre MJ et joueur). La logique pure va dans **Vitest**.
   l'instance ; `checkLinks` (`seed.ts`) vérifie que ce sont bien les nôtres :
   - `modules/handbook/`, doublure fictive du Handbook, sous son identifiant, que notre `module.json` exige : la monnaie
     `dun`. L'instance a le vrai Handbook. L'action *Breathe Stormlight* fictive est dans `content.ts` ;
-  - Advanced Encounters et Veiled Paths, à la version visée : l'instance n'a pas ces versions. `dependances.ts`
+  - Advanced Encounters, Veiled Paths et le socle, à la version visée : l'instance n'a pas ces versions. Le socle n'est
+    actif que pour les essais qui le demandent (`socle.ts` règle ses règles). `dependances.ts`
     télécharge les releases dans `.cache/`, somme SHA256 vérifiée ; **version et somme s'y changent** quand ils publient
     (et, pour Advanced Encounters, dans le manifeste du lanceur, pour la recette).
 - `fixtures.ts` : une connexion MJ et une joueur **par worker**. `gm` et `player` sont leurs pages, avec les modules de
@@ -162,7 +170,8 @@ entre MJ et joueur). La logique pure va dans **Vitest**.
 - `modules/approche/` : mécanismes à l'essai ; `approach.spec.ts` les éprouve avec notre module **désactivé**
   (`shippedModule: false`), puisqu'il neutralise lui-même la règle : le comportement livré est couvert par
   `breathe.spec.ts` et `journey.spec.ts` (parcours entier, valeur des sphères constante).
-- `modules/essais/` : attente du repos, toujours actif. `repos.mjs` y est la copie du kit (`tests/kit.test.ts` le vérifie).
+- `modules/essais/` : attente du repos, actif partout sauf dans `boot.spec.ts`, qui démarre le module sans lui (celui du
+  socle a masqué une panne au démarrage). `repos.mjs` y est la copie du kit (`tests/kit.test.ts` le vérifie).
 - `recette.spec.ts` : recette technique, par les personnages de `scenarios.ts`.
 
 ### Remise à zéro et attentes

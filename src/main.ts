@@ -19,6 +19,7 @@ import {
 registerBreathe();
 registerSheet();
 registerVeil();
+registerEncounterStart();
 
 Hooks.once('init', () => {
   console.log(`${MODULE_ID} | init`);
@@ -35,7 +36,6 @@ Hooks.once('init', () => {
       discharge,
     };
   registerSettings();
-  registerEncounterStart();
   registerRest();
 });
 

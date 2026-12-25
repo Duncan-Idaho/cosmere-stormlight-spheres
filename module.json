@@ -13,6 +13,14 @@
         "type": "module",
         "compatibility": { "minimum": "3.0.0" }
       }
+    ],
+    "recommends": [
+      {
+        "id": "cosmere-enhanced-system",
+        "type": "module",
+        "reason": "Ends the Empowered state at rest and refills the investiture of an Empowered character.",
+        "compatibility": { "minimum": "1.0.0" }
+      }
     ]
   },
   "esmodules": ["cosmere-stormlight-spheres.js"],

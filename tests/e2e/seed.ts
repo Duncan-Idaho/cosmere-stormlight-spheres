@@ -13,6 +13,7 @@ import {
   MAX_INVESTITURE,
   MODULE_ID,
   PLAYER,
+  SOCLE_ID,
   VEILED_ID,
 } from './content';
 import handbook from './modules/handbook/module.json' with { type: 'json' };
@@ -25,7 +26,7 @@ import { assurerUtilisateur, attendrePret } from './kit/foundry.mjs';
 export async function setModules(pages: Page[], extra: string[], shipped = true): Promise<void> {
   const args = {
     wanted: [...(shipped ? [MODULE_ID] : []), HANDBOOK_ID, ...extra],
-    known: [MODULE_ID, HANDBOOK_ID, ENCOUNTERS_ID, APPROACH_ID, VEILED_ID],
+    known: [MODULE_ID, HANDBOOK_ID, ENCOUNTERS_ID, APPROACH_ID, VEILED_ID, SOCLE_ID],
     essais: ESSAIS_ID,
   };
   await pages[0].evaluate(async ({ wanted, known, essais }) => {
@@ -56,11 +57,12 @@ export async function setModules(pages: Page[], extra: string[], shipped = true)
 }
 
 /** L'instance a aussi le vrai Handbook et un autre Advanced Encounters : ce sont les nôtres qui doivent être actifs. */
-export async function checkLinks(page: Page, encounters: string): Promise<void> {
+export async function checkLinks(page: Page, encounters: string, socle: string): Promise<void> {
   const found = await page.evaluate(
     (ids) => ids.map((id) => game.modules.get(id)).map((m: any) => [m.title, m.version]),
-    [HANDBOOK_ID, ENCOUNTERS_ID],
+    [HANDBOOK_ID, ENCOUNTERS_ID, SOCLE_ID],
   );
+  if (found[2][1] !== socle) throw new Error(`socle ${found[2][1]} lié, ${socle} attendu`);
   if (found[0][0] !== handbook.title)
     throw new Error(`la doublure du Handbook n'est pas active : ${found[0].join(' ')}`);
   if (found[1][1] !== encounters)

@@ -18,6 +18,13 @@ Une session livre jusqu'à `main` : PR vers `main`, puis fusion. Une publication
 devient « latest », et Foundry la propose en mise à jour. Publiée, l'Action `release.yml` y attache `module.json` et
 `module.zip`. Pas de pré-release.
 
+**Exception, pour le seul passage au socle (0.5.0, #56)** : publié avec les majeures d'Advanced Encounters, d'Advanced
+Cards et d'Encounter HUD, en dernier, d'abord en pré-version jouée sur un monde de test (décision de l'humain du
+2026-12-24 : « Pré-versions d'abord »). Une pré-version est une release GitHub cochée « pre-release », au numéro sans
+suffixe et plus petit que la version stable (`0.4.90` par exemple) : Foundry prend `0.5.0-pre.1` pour plus récent que
+`0.5.0`. Ses notes disent que sans le socle, Empowered ne finit plus au repos ; celles de la 0.5.0 aussi. Cette exception
+tombe à la publication de la 0.5.0.
+
 ## Validation
 
 `npm run build`, `npm run typecheck`, `npm run lint` et `npm test` verts en local, puis la CI verte. Un changement

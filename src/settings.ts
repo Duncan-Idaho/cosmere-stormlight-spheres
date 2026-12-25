@@ -5,7 +5,6 @@ import type { Rate } from './spheres/core';
 const RATE = 'rate';
 const RESET = 'resetAtStart';
 const LOSS = 'restLoss';
-const EMPOWERED = 'restEmpowered';
 const HIDE_DRAIN = 'hideDrain';
 
 /**
@@ -70,19 +69,6 @@ export function registerSettings(): void {
     },
     default: 'rest',
   });
-  settings().register(MODULE_ID, EMPOWERED, {
-    name: 'CSPH.Setting.Empowered.Name',
-    hint: 'CSPH.Setting.Empowered.Hint',
-    scope: 'world',
-    config: true,
-    type: String,
-    choices: {
-      never: 'CSPH.Setting.Loss.Never',
-      long: 'CSPH.Setting.Loss.Long',
-      rest: 'CSPH.Setting.Loss.Rest',
-    },
-    default: 'rest',
-  });
 }
 
 /** Début de combat : l'investiture tombe à 0 avant d'être rechargée. */
@@ -93,8 +79,6 @@ const restChoice = (value: unknown): RestLoss =>
   value === 'never' || value === 'long' ? value : 'rest';
 
 export const restLoss = (): RestLoss => restChoice(settings().get(MODULE_ID, LOSS));
-
-export const restEmpowered = (): RestLoss => restChoice(settings().get(MODULE_ID, EMPOWERED));
 
 export const hideDrain = (): HideDrain => {
   const value = settings().get(MODULE_ID, HIDE_DRAIN);

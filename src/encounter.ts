@@ -1,5 +1,5 @@
 // Début de rencontre : l'investiture des personnages joueurs est remplie en drainant leurs sphères.
-import { MODULE_ID } from './constants';
+import { MODULE_ID, SOCLE_ID } from './constants';
 import { investitureOf, refillActor } from './spheres/actor';
 import type { Size } from './spheres/core';
 import { resetAtStart } from './settings';
@@ -126,7 +126,7 @@ export async function fillEncounter(combat: Combat): Promise<void> {
     if (seen.has(id)) continue;
     seen.add(id);
     concerned.push(actor);
-    // Empowered : l'investiture remonte sans sphère (Advanced Encounters) ; ce module ne draine pas.
+    // Empowered : l'investiture remonte sans sphère (le socle) ; ce module ne draine pas.
     if (actor.statuses.has('empowered')) {
       report.empowered.push(actor.name);
       continue;
@@ -164,10 +164,32 @@ export async function fillEncounter(combat: Combat): Promise<void> {
   );
 }
 
-/** `combatStart` part une fois, chez le client qui lance la rencontre : seul le MJ y agit. */
+/** Ce que le module emploie de l'API du socle (docs/api.md, § 5). */
+interface Socle {
+  turns: {
+    on(step: 'combatStart', id: string, handler: (turn: { combat: string }) => unknown): void;
+  };
+}
+
+/**
+ * Une seule fois par rencontre. Sans le socle : au hook `combatStart`, chez le client qui lance la rencontre, et seul
+ * le MJ y agit. Avec lui : dans sa file, chez le MJ actif, après ses règles (le Surprised d'une blessure est alors
+ * posé). L'inscription se fait au chargement du module : le socle annonce son API dès son `init`.
+ */
 export function registerEncounterStart(): void {
+  let queued = false;
+  Hooks.once(
+    `${SOCLE_ID}.init` as never,
+    ((socle: Socle) => {
+      socle.turns.on('combatStart', MODULE_ID, async ({ combat }) => {
+        const found = game.combats!.get(combat);
+        if (found) await fillEncounter(found as unknown as Combat);
+      });
+      queued = true;
+    }) as never,
+  );
   Hooks.on('combatStart', (combat: Combat) => {
-    if (!game.user?.isGM) return;
+    if (queued || !game.user?.isGM) return;
     void fillEncounter(combat).catch((error) => console.error(`${MODULE_ID} | combatStart`, error));
   });
 }

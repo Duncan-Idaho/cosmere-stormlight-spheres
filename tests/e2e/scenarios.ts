@@ -101,7 +101,7 @@ export const EMPOWERED = scenario(
   '12 Empowered',
   1,
   { 'spheres:mark': 3 },
-  "À mettre dans la même rencontre que le 2 : aucune sphère ne devient dun et le message le cite. Sans Advanced Encounters, l'investiture reste à 1 (rien ne la recharge) ; avec sa version qui recharge les Empowered, 5/5. Breathe Stormlight draine comme d'habitude.",
+  "À mettre dans la même rencontre que le 2 : aucune sphère ne devient dun et le message le cite. Sans Advanced Encounters ni le socle, l'investiture reste à 1 (rien ne la recharge) ; avec l'un d'eux, 5/5. Breathe Stormlight draine comme d'habitude.",
   false,
   true,
 );

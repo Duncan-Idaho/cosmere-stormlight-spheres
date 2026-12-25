@@ -17,8 +17,8 @@ export const VEILED = {
 };
 
 export const SOCLE = {
-  version: '1.0.0',
-  sha256: '5ce6d1543844644c939e28d3ccead4b75b3ecc9d96856c9fcb30312e37fadd08',
+  version: '1.1.0',
+  sha256: '49d847cff695d6d7f8438e856aa6595db0ee2fef1d1b5b52ccc8e50b6ff33a9c',
 };
 
 export function fetchSocle(): Promise<string> {

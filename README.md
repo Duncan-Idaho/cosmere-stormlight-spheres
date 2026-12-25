@@ -71,12 +71,13 @@ later does not reveal older messages.
 
 ## Cosmere Enhanced System (recommended, not required)
 
-Since version 0.5.0, this module no longer ends the Empowered state at rest: that is now a rule of
+Since version 0.5.0 (and its pre-release 0.4.90), this module no longer ends the Empowered state at rest: that is now a rule of
 [Cosmere Enhanced System](https://github.com/Duncan-Idaho/cosmere-enhanced-system) 1.0.0 or later.
 **Without it, Empowered no longer ends at rest.** With it:
 
-- its "Empowered ends at rest" rule, in automatic, removes the state (every rest, or a long rest only, as set there). The
-  active GM applies it: with no GM connected, nothing happens;
+- its "Empowered ends at rest" rule, in automatic, removes the state (every rest, or a long rest only, as set there).
+  Since its version 1.1.0, the client of whoever makes the rest applies it, with or without a GM connected (with 1.0.x,
+  the active GM does);
 - it takes over the value you had chosen for this module's former "Empowered state lost at rest" setting;
 - the start of an encounter is handled after its own rules, so a character surprised by an injury starts with 1
   Investiture.

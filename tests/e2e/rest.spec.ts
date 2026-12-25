@@ -4,6 +4,7 @@ import type { Page } from '@playwright/test';
 import { MODULE_ID, SOCLE_ID } from './content';
 import { expect, test } from './fixtures';
 import { settled } from './foundry';
+import { attendrePret } from './kit/foundry.mjs';
 import { investiture } from './play';
 import { createActors } from './seed';
 import { automate } from './socle';
@@ -30,6 +31,21 @@ async function takeRest(
   await settled(page, gm);
   return gm.evaluate(async (uuid) => (await fromUuid(uuid)).statuses.has('empowered'), uuid);
 }
+
+/** Note les règles du socle annoncées (jouées) chez ce client ; l'écoute précédente est retirée. */
+async function countRuleEvents(page: Page): Promise<void> {
+  await page.evaluate(() => {
+    const w = window as any;
+    if (w.csphRuleHook) w.Hooks.off('cosmere-enhanced-system.rule', w.csphRuleHook);
+    w.csphRules = [];
+    w.csphRuleHook = w.Hooks.on('cosmere-enhanced-system.rule', (event: any) => {
+      w.csphRules.push(event.request.rule);
+    });
+  });
+}
+
+const ruleEvents = (page: Page): Promise<string[]> =>
+  page.evaluate(() => (window as any).csphRules as string[]);
 
 // [valeur du réglage, perte au repos court, perte au repos long] ; `short` et `both` : anciennes valeurs, qui valent `rest`.
 const cases = [
@@ -84,6 +100,8 @@ test.describe('avec le socle', () => {
       await reglages.poser(LOSS, 'never');
       const hero = await createActors(gm);
       const page = who === 'MJ' ? gm : player;
+      const other = who === 'MJ' ? player : gm;
+      for (const each of [page, other]) await countRuleEvents(each);
       await gm.evaluate(() => {
         const w = window as any;
         w.csphRemoved = 0;
@@ -104,7 +122,49 @@ test.describe('avec le socle', () => {
         return w.csphRemoved as number;
       });
       expect(removed).toBe(1);
+      // La règle se joue chez le seul client qui fait le repos, même un joueur avec un MJ connecté.
+      await settled(page, other);
+      expect(await ruleEvents(page)).toEqual(['empowered.rest']);
+      expect(await ruleEvents(other)).toEqual([]);
     });
+
+  test('repos fait par le joueur sans MJ connecté : Empowered finit chez lui', async ({
+    gm,
+    player,
+    reglages,
+  }) => {
+    await automate(gm, reglages.poser, ['empowered.rest']);
+    await reglages.poser(LOSS, 'rest');
+    const hero = await createActors(gm);
+    await gm.evaluate(async (uuid) => {
+      const actor = await fromUuid(uuid);
+      await actor.update({ 'system.resources.inv.value': 4 });
+      await actor.toggleStatusEffect('empowered', { active: true });
+    }, hero.uuid);
+    await settled(gm, player);
+    await countRuleEvents(player);
+    const world = gm.url();
+    // Le MJ quitte le monde, et revient quoi qu'il arrive : la session sert aux essais suivants.
+    await gm.goto('about:blank');
+    try {
+      await expect.poll(() => player.evaluate(() => !!game.users.activeGM)).toBe(false);
+      await player.evaluate(
+        async (uuid) => (await fromUuid(uuid)).longRest({ dialog: false }),
+        hero.uuid,
+      );
+      await settled(player);
+      expect(
+        await player.evaluate(async (uuid) => {
+          const actor = await fromUuid(uuid);
+          return [actor.statuses.has('empowered'), actor.system.resources.inv.value];
+        }, hero.uuid),
+      ).toEqual([false, 0]);
+      expect(await ruleEvents(player)).toEqual(['empowered.rest']);
+    } finally {
+      await gm.goto(world);
+      await attendrePret(gm);
+    }
+  });
 
   test('règle du socle en manuel : ce module ne retire pas Empowered', async ({ gm, reglages }) => {
     await automate(gm, reglages.poser, []);

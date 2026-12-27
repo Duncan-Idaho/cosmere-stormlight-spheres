@@ -126,20 +126,21 @@ export async function fillEncounter(combat: Combat): Promise<void> {
     if (seen.has(id)) continue;
     seen.add(id);
     concerned.push(actor);
+    const inv = investitureOf(actor);
+    // Sans investiture (personnage non radiant) : rien à remplir ni à dire de lui.
+    if (inv.max.value <= 0) continue;
     // Empowered : l'investiture remonte sans sphère (le socle) ; ce module ne draine pas.
     if (actor.statuses.has('empowered')) {
       report.empowered.push(actor.name);
       continue;
     }
     const isSurprised = actor.statuses.has('surprised');
-    const inv = investitureOf(actor);
     const start = inv.value;
     const { from, goal } = startPlan(start, inv.max.value, isSurprised, resetAtStart());
     // Rien à remplir et rien à remettre à 0 : un surpris déjà à 1 ou plus reste où il est.
     if (from >= goal && from === start) {
       if (isSurprised) report.surprised.push(`${actor.name} (${start})`);
-      // Sans investiture (personnage non radiant), rien à dire.
-      else if (inv.max.value > 0) report.full.push(actor.name);
+      else report.full.push(actor.name);
       continue;
     }
     const r = await refillActor(actor, goal, from);

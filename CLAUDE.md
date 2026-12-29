@@ -67,12 +67,14 @@ Choix de conception, à revoir si l'essai en jeu les contredit :
 | Foundry VTT | 13.351 (travail) ; 14.371 essayée | code non public : pas de lien |
 | Système `cosmere-rpg` | 3.1.2 (minimum déclaré 3.0.0) ; en 14, le portage 3.2.0.1 du service de bancs | `the-metalworks/cosmere-rpg`, tag `release-3.1.2` |
 | `cosmere-rpg-stormlight-handbook` | 3.0.1 en 13, 3.1.1 en 14 (minimum déclaré 3.0.0) | module payant : pas de lien |
-| `cosmere-enhanced-system` (exigé depuis la 0.5.0) | 1.1.0 | `Duncan-Idaho/cosmere-enhanced-system`, tag `v1.1.0` |
-| `cosmere-advanced-encounters` (facultatif) | 2.0.0 (exige le socle 1.1.0) | `Duncan-Idaho/cosmere-advanced-encounters`, tag `release-2.0.0` |
+| `cosmere-enhanced-system` (exigé depuis la 0.5.0) | 1.1.0 au moins ; au banc, celui servi | `Duncan-Idaho/cosmere-enhanced-system`, tag `v1.1.0` |
+| `cosmere-advanced-encounters` (facultatif) | 2.0.0 au moins ; au banc, celui servi | `Duncan-Idaho/cosmere-advanced-encounters`, tag `release-2.0.0` |
 | `cosmere-veiled-paths` (facultatif) | 0.1.4 | `Duncan-Idaho/cosmere-veiled-paths`, tag `v0.1.4` |
 
-Le banc vise la **dernière release** de chaque module de Duncan-Idaho dont ce module dépend (ici Advanced Encounters).
-Quand l'un d'eux publie, une issue de ce dépôt aligne le banc, le rejoue et publie si le code a dû changer.
+Le banc vise la **dernière release** de chaque module de Duncan-Idaho dont ce module dépend. Advanced Encounters et le
+socle sont **servis par le service de bancs** (relevés une fois par jour) : la sortie du banc dit les versions essayées
+(`[banc] modules actifs`), seul un minimum est contrôlé. Veiled Paths n'est pas servi : quand il publie, une issue de ce
+dépôt aligne le banc. Un module qui publie et casse le banc fait l'objet d'une issue, avec publication si le code change.
 
 Lire le code d'une dépendance à son tag (clone en lecture seule hors du dépôt), jamais sa branche principale. Ces
 versions sont tenues à jour par des issues de ce dépôt quand elles changent.
@@ -169,11 +171,11 @@ entre MJ et joueur). La logique pure va dans **Vitest**.
   l'instance ; `checkLinks` (`seed.ts`) vérifie que ce sont bien les nôtres :
   - `modules/handbook/`, doublure fictive du Handbook, sous son identifiant, que notre `module.json` exige : la monnaie
     `dun`. L'instance a le vrai Handbook. L'action *Breathe Stormlight* fictive est dans `content.ts` ;
-  - Advanced Encounters, Veiled Paths et le socle, à la version visée : l'instance n'a pas ces versions. Le socle n'est
-    actif que pour les essais qui le demandent ou qui activent Advanced Encounters (`setModules` ; `socle.ts` règle ses
-    règles). `dependances.ts`
-    télécharge les releases dans `.cache/`, somme SHA256 vérifiée ; **version et somme s'y changent** quand ils publient
-    (et, pour Advanced Encounters, dans le manifeste du lanceur, pour la recette).
+  - Veiled Paths, à la version visée : l'instance ne le sert pas. `dependances.ts` télécharge la release dans `.cache/`,
+    somme SHA256 vérifiée ; **version et somme s'y changent** quand il publie.
+- Advanced Encounters et le socle ne sont ni téléchargés ni liés : nommés dans `modules`. Le socle n'est actif que pour
+  les essais qui le demandent ou qui activent Advanced Encounters (`setModules` ; `socle.ts` règle ses règles).
+  `checkLinks` exige leurs minimums (le socle : celui de `module.json`).
 - `fixtures.ts` : une connexion MJ et une joueur **par worker**. `gm` et `player` sont leurs pages, avec les modules de
   l'essai : `test.use({ extraModules: [...], shippedModule })` ; seules les pages dont la liste change sont rechargées.
   Après chaque essai, aucune erreur de console ne doit venir de nos modules, dans chaque session ouverte.
@@ -211,7 +213,8 @@ effacée, état gardé d'une ouverture à l'autre ; `npm run recette:stop` l'arr
 la recette garde donc la sienne, par le lanceur de `tests/e2e/lanceur/` (`instance.ts`), qui ne sert plus qu'à elle. Un
 scénario nouveau s'ajoute à la recette et à `recette.spec.ts`, et passe au banc avant d'être proposé à l'humain.
 
-Le socle, exigé par Advanced Encounters, n'est pas au manifeste : la recette lie celui du banc (`fetchSocle`).
+Le socle, exigé par Advanced Encounters, n'est pas au manifeste : la recette le télécharge (`fetchSocle`, version et
+somme dans `dependances.ts`). La version d'Advanced Encounters de la recette est celle du manifeste du lanceur.
 
 Le lanceur installe les versions de son `manifeste.json`, démarre Foundry sur un port libre de `127.0.0.1` et n'écrit jamais
 dans les données Foundry de la machine. C'est une copie : on ne la modifie pas ici, sauf la version d'Advanced Encounters du

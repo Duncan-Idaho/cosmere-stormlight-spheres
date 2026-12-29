@@ -17,6 +17,7 @@ import {
   SOCLE_ID,
   VEILED_ID,
 } from './content';
+import shipped from '../../module.json' with { type: 'json' };
 import handbook from './modules/handbook/module.json' with { type: 'json' };
 import { assurerUtilisateur, attendrePret } from './kit/foundry.mjs';
 
@@ -63,17 +64,32 @@ export async function setModules(pages: Page[], extra: string[], shipped = true)
   );
 }
 
-/** L'instance a aussi le vrai Handbook et un autre Advanced Encounters : ce sont les nôtres qui doivent être actifs. */
-export async function checkLinks(page: Page, encounters: string, socle: string): Promise<void> {
+/** Plus ancienne version d'Advanced Encounters que ces essais savent jouer. */
+const ENCOUNTERS_MINIMUM = '2.0.0';
+
+/**
+ * L'instance a aussi le vrai Handbook : ce doit être le nôtre (ou lui, avec `CSPH_HANDBOOK=officiel`). Advanced
+ * Encounters et le socle sont ceux que le service sert, à leur dernière release : seul un minimum est exigé.
+ */
+export async function checkLinks(page: Page): Promise<void> {
+  const socle = shipped.relationships.requires.find(({ id }) => id === SOCLE_ID)!;
   const found = await page.evaluate(
     (ids) => ids.map((id) => game.modules.get(id)).map((m: any) => [m.title, m.version]),
     [HANDBOOK_ID, ENCOUNTERS_ID, SOCLE_ID],
   );
-  if (found[2][1] !== socle) throw new Error(`socle ${found[2][1]} lié, ${socle} attendu`);
   if ((found[0][0] === handbook.title) === OFFICIAL)
     throw new Error(`Handbook ${OFFICIAL ? 'officiel' : 'fictif'} attendu : ${found[0].join(' ')}`);
-  if (found[1][1] !== encounters)
-    throw new Error(`Advanced Encounters ${found[1][1]} actif, ${encounters} attendu`);
+  const minimums = [
+    [ENCOUNTERS_ID, found[1][1], ENCOUNTERS_MINIMUM],
+    [SOCLE_ID, found[2][1], socle.compatibility.minimum],
+  ];
+  for (const [id, version, minimum] of minimums) {
+    const old = await page.evaluate(
+      ([v, m]) => foundry.utils.isNewerVersion(m, v),
+      [version, minimum],
+    );
+    if (old) throw new Error(`${id} ${version} servi, ${minimum} au moins attendu`);
+  }
 }
 
 /** Advanced Encounters note sa version au premier chargement : ses notes de version ne s'ouvrent plus ensuite. */

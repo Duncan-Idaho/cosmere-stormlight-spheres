@@ -1,16 +1,13 @@
-// Modules de Duncan-Idaho : l'instance du service n'a pas les versions visées. Chaque release visée est téléchargée
-// une fois dans .cache/, somme SHA256 vérifiée, puis liée dans l'instance.
+// Modules que rien ne sert : Veiled Paths pour le banc, le socle pour la recette (son lanceur ne l'installe pas ; le
+// banc, lui, a celui que le service de bancs sert). Chaque release est téléchargée une fois dans .cache/, somme SHA256
+// vérifiée, puis liée dans l'instance.
 import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { existsSync, mkdirSync, renameSync, rmSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
-import { ENCOUNTERS_ID, SOCLE_ID, VEILED_ID } from './content';
+import { SOCLE_ID, VEILED_ID } from './content';
 
-/** Versions visées par le banc (CLAUDE.md, « Versions visées ») ; sommes données par les pages des releases. */
-export const ENCOUNTERS = {
-  version: '2.0.0',
-  sha256: '484d7d981d1cb25e9e5f9b50028afc07866936856030c422fc86fff77d3eee5c',
-};
+/** Versions téléchargées (CLAUDE.md, « Versions visées ») ; sommes données par les pages des releases. */
 export const VEILED = {
   version: '0.1.4',
   sha256: '0111168cd76258222eb2837a0d3601eb2fd8658398ba139bf644792e75e62764',
@@ -23,11 +20,6 @@ export const SOCLE = {
 
 export function fetchSocle(): Promise<string> {
   return fetchModule(SOCLE_ID, SOCLE, `v${SOCLE.version}`, 'module.zip');
-}
-
-export function fetchEncounters(): Promise<string> {
-  const tag = `release-${ENCOUNTERS.version}`;
-  return fetchModule(ENCOUNTERS_ID, ENCOUNTERS, tag, `${ENCOUNTERS_ID}-${tag}.zip`);
 }
 
 export function fetchVeiledPaths(): Promise<string> {

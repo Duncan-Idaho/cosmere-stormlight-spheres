@@ -1,4 +1,5 @@
-// Banc par le service de bancs du poste : réserve une place, lie nos dossiers dans l'instance, active les modules,
+// Banc par le service de bancs du poste : réserve une place, lie nos dossiers dans l'instance, active les modules
+// (les nôtres, et ceux que l'instance sert : le socle et Advanced Encounters),
 // prépare le monde ; la fonction rendue libère la place, même en échec. Sans service : « banc en jeu non disponible ».
 import { miseEnPlace } from './kit/mise-en-place.mjs';
 import {
@@ -14,14 +15,12 @@ import {
   VEILED_ID,
 } from './content';
 import { assurerUtilisateur } from './kit/foundry.mjs';
-import { ENCOUNTERS, fetchEncounters, fetchSocle, fetchVeiledPaths, SOCLE } from './dependances';
+import { fetchVeiledPaths } from './dependances';
 import { checkLinks, seedWorld, setModules, skipReleaseNotes } from './seed';
 
 export default async function globalSetup(): Promise<() => Promise<void>> {
   // Téléchargé avant la réservation : la place n'attend pas le réseau.
-  const encounters = await fetchEncounters();
   const veiled = await fetchVeiledPaths();
-  const socle = await fetchSocle();
   return miseEnPlace({
     module: MODULE_ID,
     // Foundry 13 par défaut ; `CSPH_FOUNDRY=14` joue la même suite en 14.
@@ -34,16 +33,14 @@ export default async function globalSetup(): Promise<() => Promise<void>> {
       ...(OFFICIAL ? [] : ['tests/e2e/modules/handbook']),
       'tests/e2e/modules/essais',
       'tests/e2e/modules/approche',
-      encounters,
       veiled,
-      socle,
     ],
     // Le socle est exigé par Advanced Encounters.
     modules: [HANDBOOK_ID, ESSAIS_ID, SOCLE_ID, ENCOUNTERS_ID, VEILED_ID],
     mj: GM,
     joueurs: [PLAYER],
     preparer: async (page) => {
-      await checkLinks(page, ENCOUNTERS.version, SOCLE.version);
+      await checkLinks(page);
       const versions = await page.evaluate(
         (id) => [game.version, game.system.version, game.modules.get(id).version],
         HANDBOOK_ID,

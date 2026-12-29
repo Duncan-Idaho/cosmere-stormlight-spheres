@@ -65,7 +65,7 @@ Choix de conception, à revoir si l'essai en jeu les contredit :
 | Dépendance | Version | Source |
 | --- | --- | --- |
 | Foundry VTT | 13.351 (travail) ; 14.371 essayée | code non public : pas de lien |
-| Système `cosmere-rpg` | 3.1.2 (minimum déclaré 3.0.0) ; en 14, le portage 3.2.0.1 du service de bancs | `the-metalworks/cosmere-rpg`, tag `release-3.1.2` |
+| Système `cosmere-rpg` | 3.1.2 (minimum déclaré 3.0.0) ; en 14, le portage du service de bancs (3.2.0.16 essayé) | `the-metalworks/cosmere-rpg`, tag `release-3.1.2` |
 | `cosmere-rpg-stormlight-handbook` | 3.0.1 en 13, 3.1.1 en 14 (minimum déclaré 3.0.0) | module payant : pas de lien |
 | `cosmere-enhanced-system` (exigé depuis la 0.5.0) | 1.1.0 au moins ; au banc, celui servi | `Duncan-Idaho/cosmere-enhanced-system`, tag `v1.1.0` |
 | `cosmere-advanced-encounters` (facultatif) | 2.0.0 au moins ; au banc, celui servi | `Duncan-Idaho/cosmere-advanced-encounters`, tag `release-2.0.0` |
@@ -119,8 +119,9 @@ Sources : `the-metalworks/cosmere-rpg`, tag `release-3.1.2`, sauf mention contra
   Encounters l'exige depuis la 2.0.0 : avec lui, le socle est toujours actif, et le début de rencontre passe par la file.
 - Foundry 13 est la version de travail et la 14 est prise en charge (#62) : pas d'AppV1 nouvelle, pas de jQuery dans les
   hooks de rendu, éléments DOM natifs.
-- ✔ **Foundry 14 et macro en ligne** : la macro d'une règle d'objet (`execute-macro`, `inline`) n'est pas exécutée pour un
-  joueur sans l'accord d'un MJ (« must be approved by a Gamemaster »). Sans effet sur ce module, qui neutralise cette règle.
+- ✔ **Foundry 14 et macro en ligne** : avec le portage 3.2.0.1 du système, la macro d'une règle d'objet (`execute-macro`,
+  `inline`) n'était pas exécutée pour un joueur sans l'accord d'un MJ (« must be approved by a Gamemaster ») ; avec le
+  3.2.0.16, elle l'est (#68, cause non cherchée). Sans effet sur ce module, qui neutralise cette règle.
 - ✔ En 14, la réponse à `game.socket.emit('world')` n'a plus `actors` : lire un document au serveur par
   `Cls.database.get`.
 - ✔ **Voile** : l'état est le drapeau d'acteur `flags['cosmere-veiled-paths'].veils`, un booléen par voile

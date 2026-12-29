@@ -10,7 +10,7 @@ import { createActors } from './seed';
 
 test.use({ extraModules: [SOCLE_ID] });
 
-/** Dernière étape de migration du socle 1.1.0. */
+/** Dernière étape de migration connue ; le socle servi peut en ajouter. */
 const FORMAT = 9;
 const OLD = `${MODULE_ID}.restEmpowered`;
 
@@ -51,7 +51,7 @@ async function launch(gm: Page): Promise<void> {
   await attendrePret(gm);
   await expect
     .poll(() => gm.evaluate((s) => game.settings.get(s, 'formatVersion'), SOCLE_ID))
-    .toBe(FORMAT);
+    .toBeGreaterThanOrEqual(FORMAT);
   await expect
     .poll(() => gm.evaluate((s) => game.settings.get(s, 'takenOver'), SOCLE_ID))
     .toContain(MODULE_ID);

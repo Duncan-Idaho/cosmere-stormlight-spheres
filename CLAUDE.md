@@ -136,13 +136,13 @@ jeu ; les bancs se servent d'objets fictifs.
 
 ## Connaissances nouvelles
 
-Ce qui servirait au-delà de ce module (Foundry, système, modules tiers) s'écrit dans une section « Pour le pilote » de
-l'état de l'issue en cours, ou d'une issue en `Backlog`.
+Ce qui servirait au-delà de ce module (Foundry, système, modules tiers) se fait savoir aussitôt par l'outil `remonter`
+du gouverneur (skill `remontee`) : un sujet par appel, compréhensible seul.
 
 ## Bancs
 
 Kit de banc copié tel quel dans `tests/e2e/kit/` (version dans `VERSION`, guide complet dans `BANCS.md`) ; on ne le modifie
-pas ici : un écart se signale dans « Pour le pilote », et une nouvelle copie arrive par une issue de ce dépôt.
+pas ici : un écart se signale par l'outil `remonter`, et une nouvelle copie arrive par une issue de ce dépôt.
 
 `npm run test:e2e` construit le module et joue les essais Playwright, en MJ et en joueur, par le **service de bancs** du
 poste : il tient la file d'attente, lance une instance Foundry prête, la suit et la nettoie. Le banc ne lance jamais Foundry
@@ -215,7 +215,7 @@ Le socle, exigé par Advanced Encounters, n'est pas au manifeste : la recette li
 
 Le lanceur installe les versions de son `manifeste.json`, démarre Foundry sur un port libre de `127.0.0.1` et n'écrit jamais
 dans les données Foundry de la machine. C'est une copie : on ne la modifie pas ici, sauf la version d'Advanced Encounters du
-manifeste ; un défaut se signale dans « Pour le pilote ». Prérequis du poste (Windows, PowerShell 7), réglés une fois :
+manifeste ; un défaut se signale par l'outil `remonter`. Prérequis du poste (Windows, PowerShell 7), réglés une fois :
 
 - `FOUNDRY_TEST_ROOT` : racine des instances (défaut `%LOCALAPPDATA%\foundry-test`), avec la copie de Foundry
   (`foundry/v<génération>/resources/app`) et la licence signée. À la première activation seulement,

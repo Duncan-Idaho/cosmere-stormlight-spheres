@@ -69,7 +69,7 @@ Choix de conception, à revoir si l'essai en jeu les contredit :
 | `cosmere-rpg-stormlight-handbook` | 3.0.1 en 13, 3.1.1 en 14 (minimum déclaré 3.0.0) | module payant : pas de lien |
 | `cosmere-enhanced-system` (exigé depuis la 0.5.0) | 1.1.0 au moins ; au banc, celui servi | `Duncan-Idaho/cosmere-enhanced-system`, tag `v1.1.0` |
 | `cosmere-advanced-encounters` (facultatif) | 2.0.0 au moins ; au banc, celui servi | `Duncan-Idaho/cosmere-advanced-encounters`, tag `release-2.0.0` |
-| `cosmere-veiled-paths` (facultatif) | 0.1.4 | `Duncan-Idaho/cosmere-veiled-paths`, tag `v0.1.4` |
+| `cosmere-veiled-paths` (facultatif) | 0.1.6 | `Duncan-Idaho/cosmere-veiled-paths`, tag `v0.1.6` |
 
 Le banc vise la **dernière release** de chaque module de Duncan-Idaho dont ce module dépend. Advanced Encounters et le
 socle sont **servis par le service de bancs** (relevés une fois par jour) : la sortie du banc dit les versions essayées
@@ -125,7 +125,7 @@ Sources : `the-metalworks/cosmere-rpg`, tag `release-3.1.2`, sauf mention contra
 - ✔ En 14, la réponse à `game.socket.emit('world')` n'a plus `actors` : lire un document au serveur par
   `Cls.database.get`.
 - ✔ **Voile** : l'état est le drapeau d'acteur `flags['cosmere-veiled-paths'].veils`, un booléen par voile
-  (`stormlight`), `true` : voilé (`src/veils.ts` de son dépôt, tag `v0.1.4`). Depuis la 0.1.3, le module a aussi une API
+  (`stormlight`), `true` : voilé (`src/veils.ts` de son dépôt, tag `v0.1.6`). Depuis la 0.1.3, le module a aussi une API
   (`isVeiledReader`, `src/api.ts`) ; ce module lit toujours le drapeau.
 - **Texte selon le lecteur** : un joueur voit les chuchotements dont il est l'auteur, donc un chuchotement ne lui tait
   rien. Le message public porte le texte sans sphères ; le texte complet et ses lecteurs, dans les drapeaux `gm` et

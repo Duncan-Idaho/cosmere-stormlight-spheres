@@ -9,13 +9,13 @@ import { SOCLE_ID, VEILED_ID } from './content';
 
 /** Versions téléchargées (CLAUDE.md, « Versions visées ») ; sommes données par les pages des releases. */
 export const VEILED = {
-  version: '0.1.4',
-  sha256: '0111168cd76258222eb2837a0d3601eb2fd8658398ba139bf644792e75e62764',
+  version: '0.1.6',
+  sha256: 'cbde59efdc3489a7fba4b891c1c22c2a9f4abed0e3712033e6e35ca54644caee',
 };
 
 export const SOCLE = {
-  version: '1.1.0',
-  sha256: '49d847cff695d6d7f8438e856aa6595db0ee2fef1d1b5b52ccc8e50b6ff33a9c',
+  version: '1.14.0',
+  sha256: 'b7c60c43d6d7a05cfac5f57d51b1803124b226bac50c74dacaa193cbbb07bef3',
 };
 
 export function fetchSocle(): Promise<string> {

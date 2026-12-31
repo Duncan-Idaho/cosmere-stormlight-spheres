@@ -5,7 +5,7 @@
     "14": { "version": "14.371", "node": "26.14.0" }
   },
   "references": [
-    {"id": "cosmere-rpg", "depot": "the-metalworks/cosmere-rpg", "versions": {"13": {"tag": "release-3.1.2"}, "14": null}},
+    {"id": "cosmere-rpg", "depot": "the-metalworks/cosmere-rpg", "versions": {"13": {"tag": "release-3.2.1"}, "14": null}},
     {"id": "cosmere-advanced-encounters", "depot": "Duncan-Idaho/cosmere-advanced-encounters", "versions": {"13": {"tag": "release-2.0.1"}, "14": null}}
   ]
 }

@@ -65,7 +65,7 @@ Choix de conception, à revoir si l'essai en jeu les contredit :
 | Dépendance | Version | Source |
 | --- | --- | --- |
 | Foundry VTT | 13.351 (travail) ; 14.371 essayée | code non public : pas de lien |
-| Système `cosmere-rpg` | 3.2.1 (minimum déclaré 3.0.0) ; en 14, le portage du service de bancs (3.2.0.16 essayé) | `the-metalworks/cosmere-rpg`, tag `release-3.2.1` |
+| Système `cosmere-rpg` | 3.2.2 (minimum déclaré 3.0.0) ; en 14, le portage du service de bancs (3.2.0.16 essayé) | `the-metalworks/cosmere-rpg`, tag `release-3.2.2` |
 | `cosmere-rpg-stormlight-handbook` | 3.1.1, jamais la 3.1.0 (casse sous Windows) ; minimum déclaré 3.0.0 | module payant : pas de lien |
 | `cosmere-enhanced-system` (exigé depuis la 0.5.0) | 1.1.0 au moins ; au banc, celui servi | `Duncan-Idaho/cosmere-enhanced-system`, tag `v1.1.0` |
 | `cosmere-advanced-encounters` (facultatif) | 2.0.0 au moins ; au banc, celui servi | `Duncan-Idaho/cosmere-advanced-encounters`, tag `release-2.0.0` |
@@ -81,7 +81,7 @@ versions sont tenues à jour par des issues de ce dépôt quand elles changent.
 
 ## Ce qu'il faut savoir
 
-Sources : `the-metalworks/cosmere-rpg`, tag `release-3.2.1`, sauf mention contraire. ✔ : constaté en jeu par le banc
+Sources : `the-metalworks/cosmere-rpg`, tag `release-3.2.2`, sauf mention contraire. ✔ : constaté en jeu par le banc
 (#3, `npm run test:e2e`), avec une doublure du Handbook ; les autres sont lus dans le code et les données seulement.
 
 - **État** : une sphère est un objet `loot` avec `system.isMoney` ; `system.price.currency` vaut `spheres` (chargée) ou
@@ -152,8 +152,7 @@ poste : il tient la file d'attente, lance une instance Foundry prête, la suit e
 lui-même. Sans service ou sans jeton : « banc en jeu non disponible », et rien d'autre (pas de repli). Pas dans la CI.
 `npm run test:e2e` joue en Foundry 13 avec la doublure du Handbook. `CSPH_FOUNDRY=14` joue la même suite en 14 ;
 `CSPH_HANDBOOK=officiel`, avec le vrai Handbook à la place de la doublure, plus `official.spec.ts`. Avant une release, les
-quatre combinaisons, **une à la fois** (en parallèle, le poste manque de mémoire). Tant que le service ne sert pas la
-3.2.1 par défaut, les bancs de Foundry 13 se lancent avec `FOUNDRY_BANCS_SYSTEME=3.2.1`.
+quatre combinaisons, **une à la fois** (en parallèle, le poste manque de mémoire).
 
 `npx playwright install chromium` au besoin. Environnement (jamais dans le dépôt) : `FOUNDRY_BANCS_JETON`, seul requis ;
 adresse `127.0.0.1:47300`, sauf `FOUNDRY_BANCS_URL` ou `FOUNDRY_BANCS_PORT`.
